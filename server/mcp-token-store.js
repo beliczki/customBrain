@@ -3,7 +3,7 @@
 // are the ONLY way to reach the MCP transport from outside, and (since 0.26.0)
 // also authorize the narrow REST allowlist /capture + /search so the Chrome
 // extension can hold a revocable token instead of the master secret. See
-// `tasks/todo.md` (MCP token management) for the auth-split decision.
+// `tasks/done/mcp-token-management-ui-managed-named-tokens-env-stays-maste.md` for the auth-split decision.
 //
 // Storage: state/mcp-tokens.json — same pattern as state/agenda-cache.json,
 // state/gmail-watermark.json, state/settings.json. Atomic write (.tmp + rename).

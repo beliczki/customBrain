@@ -94,7 +94,7 @@ async function processOne(thought, vaultCtx) {
     throw new Error(`No chunks produced for thought ${thought.id} — refusing to upsert`);
   }
 
-  // Embed: main vector = summary embed (architectural decision in tasks/todo.md)
+  // Embed: main vector = summary embed (architectural decision in tasks/backlog/p14-prototype-20-thought-reprocess-with-chunking-multi-vecto.md)
   const tEmbed = Date.now();
   const [mainVector, summaryChunkVectors, contentChunkVectors] = await Promise.all([
     embedText(result.summary, 'RETRIEVAL_DOCUMENT'),
