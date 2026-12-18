@@ -260,7 +260,7 @@ Egyetlen irodalmi alapértékről nem tudok; a bevett gyakorlat áttekintése, f
   - **Helyi szimuláció a valódi pontozófüggvénnyel:** a script `--no-decay` és `--limit 60` kapcsolója működik. A játékmodellben a korral a régi bejegyzések lesüllyednek, kor nélkül elsők. Ez azt mutatja, hogy a mechanizmus elég a tünethez; azt nem, hogy az éles rendszerben is ez az ok.
   - **A deploy utáni első ellenőrzés:** az alapértelmezett futásnak a kiinduló mérés számait kell visszaadnia (33,3 / 46,0 / 82,7%). Ha eltér, az átszervezés megváltoztatta a viselkedést, és vissza kell állni.
   - **Kész (2026-11-23): az eredmény lent, a „Diagnózis” részben.**
-- [ ] **2. Kérdésszerű szondák** (külön go). Egy session nagyjából 60 bejegyzéshez ír kérdést úgy, ahogy Robi kérdezné, a cím idézése nélkül: korcsoportonként 20-at. A készlet a szerveren marad.
+- [x] **2. Kérdésszerű szondák** (külön go). Egy session nagyjából 60 bejegyzéshez ír kérdést úgy, ahogy Robi kérdezné, a cím idézése nélkül: korcsoportonként 20-at. A készlet a szerveren marad.
   - **Robi go-ja megvan (2026-11-23).** A 60 bejegyzés a meglévő 150-es készletből van, korcsoportonként 20, rögzített maggal sorsolva (egy csak olvasó parancs a boxon). Így ugyanarra a bejegyzésre van szó szerinti és kérdésszerű szonda is, és a félretett rész öröklődik: 41 hangolható, 19 félretett.
   - **A kérdéseket három alügynök írja** (korcsoportonként egy), azonos előírás szerint: magyarul, ahogy Robi kérdezne; a cím és a szöveg négy egymást követő szavának idézése nélkül; dátum és mai naphoz kötött szó nélkül. A bejegyzéseket csak olvassák.
   - **A kód kész, a szerveren még nincs kint:** `--import-questions` a beolvasáshoz (elutasítja azt a kérdést, amely a címet vagy a szöveg négy szavát egymás után idézi) és `--questions` a futtatáshoz; a párosítás és az idézés-ellenőrzés tiszta függvény, próbákkal. Helyi szimulációban a beolvasás és mindkét futás működik.
@@ -268,8 +268,12 @@ Egyetlen irodalmi alapértékről nem tudok; a bevett gyakorlat áttekintése, f
   - **Ismert torzítás:** a kérdések hosszabbak és többnyire kétrészesek („…, és …?”), ahogy egy modell ír, nem ahogy Robi gépel. A több horgonyszó a keresést könnyíti, tehát a szám inkább felső becslés.
   - **A költség több lett a becsültnél:** a három alügynök együtt nagyjából 454 ezer tokent használt (132, 153 és 168 ezer); előre 150 ezret mondtam.
   - **Commitolva és pusholva 0.78.4-ként** (Robi, 2026-11-23: „igen, 0.78.4-ként commitold és pushold").
-  - **Hátravan:** deploy; beolvasás a szerveren (ott fut az idézés-ellenőrzés); futás csillapítással és nélküle.
+  - **Kész (2026-11-23): kint van a szerveren, beolvasva, a két futás megvan.** Az eredmény lent, a „Kérdésszerű szondák: eredmény” részben.
 - [ ] **3. Képletek mérése.** A jelöltek a kapcsoló mögött futnak, az éles alapérték nem változik. Mindegyik a hangolható részen, mindkét szondafajtával; a legjobb a félretett részen is. A bevett gyakorlat áttekintése forrásokkal.
+  - **Robi go-ja megvan (2026-11-23: „Igen, 3. szelet”).**
+  - **A kód kész, a szerveren még nincs kint (2026-11-23).** A jelöltek a `server/rescore.js`-ben vannak, a próbascript `--decay <szabály>` kapcsolója hívja őket; a szerver egyetlen hívója sem ad át szabályt, tehát mindenki a mai alapértéket kapja. A `--part tuning|held-out` kapcsoló csak a készlet egyik részét futtatja. `npm test`: 54 próbából 53 megy át, egy a célt rögzíti; az új próbák előbb pirosak voltak.
+  - **A scriptet helyben nem futtattam** (nincs helyi tár); a két új kapcsoló a szerveren fut először.
+  - A jelöltek, a források, a választási szabály és a jóslat lent, a „3. szelet” részben.
 - [ ] **4. Az új alapérték** (átnézés után, külön go): minor verzió, mert a keresés viselkedése változik; a CHANGELOG-ba az előtte–utána számok; a modell 7.3 szerződésének szövege.
 - [ ] **5. Utána:** a `spider` és a `map` KORÁBBI megkerülő megoldása az új szabállyal; kell-e még. Külön döntés.
 
@@ -296,6 +300,80 @@ Csillapítás nélkül, 60-as listával mind a 150 szonda megvan (Találat@60: 1
 **A jóslat és az eredmény.** „Csillapítás nélkül a 91–365 napos sor Találat@10-e 95% fölé, a Találat@1 60% fölé megy”: igen, 97,1% és 73,5%.
 
 **Mit jelent.** A 98,7% a felső korlát, amelyet egy képlet a szó szerinti szondákon elérhet. A frisseknél a csillapítás nem segít mérhetően (első hely: 67,9% csillapítással, 73,6% nélküle). A szó szerinti kérdésekre a csillapítás tehát csak veszteség; hogy a kérdésszerű szondáknál és a „mi a legfrissebb” jellegű kérdéseknél mit ad, azt ez a mérés nem mutatja.
+
+### Kérdésszerű szondák: eredmény (2026-11-23, 0.78.4, a szerveren)
+
+**A deploy.** Ugyanúgy, mint a két korábbinál: ssh-parancsonként jóváhagyva (Robi: „Igen, deploy”), `pm2 save` és `npm install` nélkül (0.78.3 → 0.78.4). A 3000-es portot a pm2 által követett folyamat tartja, a `/stats` 0.78.4-et ad, a hibanapló üres.
+
+**A beolvasás.** Az első kísérlet három kérdést elutasított, mert négy egymást követő szavuk egyezett a bejegyzéssel (q014, q064, q068), és semmit nem mentett. Átírtam őket; a második beolvasás mentett. 59 kérdés van, ebből 18 félretett; forrás szerint manual 28, gmail 14, fireflies 10, youtube 7.
+
+**A két futás** (ugyanaz az 59 kérdés; a számok Találat@1 / @3 / @10, százalékban):
+
+| Futás | mind (59) | 0–30 napos (20) | 31–90 napos (19) | 91–365 napos (20) |
+|---|---|---|---|---|
+| alapérték, csillapítással | 25,4 / 47,5 / 74,6 | 55,0 / 80,0 / 90,0 | 15,8 / 42,1 / 68,4 | 5,0 / 20,0 / 65,0 |
+| csillapítás nélkül | 47,5 / 74,6 / 89,8 | 60,0 / 80,0 / 95,0 | 21,1 / 57,9 / 73,7 | 60,0 / 85,0 / 100 |
+
+- A Találat@10 95%-os sávja csillapítással 62,2–83,9, nélküle 79,5–95,3. A sávok átfednek, de a két futás ugyanazokat a kérdéseket tette fel: a csillapítással kimaradt 15 kérdésből 9 bekerült az első tízbe, és egy sem esett ki.
+- A megtaláltak többségét most is a kulcsszavas láb hozta: csillapítással 44-ből 32-t, nélküle 53-ból 33-at.
+
+**Mit jelent.**
+- **A csillapítás a kérdésszerű szondáknál is árt.** A 91–365 napos bejegyzéseknél nélküle az első hely 5%-ról 60%-ra, az első tíz 65%-ról 100%-ra megy.
+- A frisseknél nem segít mérhetően: az első hely 55% csillapítással és 60% nélküle, ami 20 kérdésnél egy kérdés különbség.
+- **Új gyengeség, amely nem a csillapításból jön:** csillapítás nélkül is kimarad 6 kérdés. Mind rövid, kézzel rögzített bejegyzésé, és 5 közülük 31–90 napos. Az okát nem néztem meg. Eldöntené: hol állnak ezek egy 60-as listában, és mi előzi meg őket.
+- A kérdéseket modell írta, sok horgonyszóval, ezért a számok felső becslések.
+
+### 3. szelet: a jelöltek, a bevett gyakorlat és a választási szabály (2026-11-23, a mérés előtt)
+
+**Érint.** A „Visszakeresés” utolsó lépése (`server/rescore.js`) és a felidézés-próba scriptje. A 7.3 `search` szerződés ebben a szeletben nem változik (a modell 2026-11-23-i tervezete; a kód azóta nem változott). **Ajtó:** kétirányú. A szerver újraindul az átírt pontozóval, de az alapérték számtana ugyanaz, és próba rögzíti.
+
+**A jelöltek.** A `tényező` a mai `1 / (1 + napok/90)`. Az RRF egy lába az első helyért 1/61-et ad; két lábon első találat 0,033, egy lábon harmincadik 0,011.
+
+| Kapcsoló | Mit csinál | Mi korlátozza a kor hatását |
+|---|---|---|
+| `default` | pontszám × tényező (a mai szabály) | semmi: 90 napnál felez, egy évnél ötödöl |
+| `off` | nincs kor | a kor nem hat; ez a felső korlát a szondákon |
+| `floor:0.8`, `0.9`, `0.95` | pontszám × (padló + (1 − padló) × tényező) | a szorzó soha nem megy a padló alá |
+| `bonus:0.25`, `0.5` | pontszám + súly × (1/61) × tényező | a kor legfeljebb súly × egy első helyet ad hozzá |
+| `rank:0.25`, `0.5` | pontszám + súly / (60 + kor szerinti hely a találati listában) | ugyanaz, de a hely a lista többi elemétől függ, nem a kortól |
+| `exact` | a saját szavaival megtalált bejegyzés nem csillapodik, a többi a mai szabály szerint | csak a pontos egyezést védi |
+
+- A `bonus` nem szerepelt a terv eredeti listáján. A forrásgyűjtés miatt vettem fel: a Qdrant saját dokumentációja és az Elasticsearch `distance_feature` is ezt a mintát mutatja.
+- A dosszié egyik jelöltnél sem öregszik, és a ×1,5-ös, illetve ×0,5-ös súlya marad.
+
+**A bevett gyakorlat** (egy alügynök gyűjtötte; „elsődleges” = a forrás saját oldalán megnézve):
+
+| Forrás | Hogyan köti a kort a találat erősségéhez | Ellenőrizve |
+|---|---|---|
+| Elasticsearch `function_score` (gauss, exp, linear) | szorozza a pontszámot; ez az alapértelmezés, a csillapítás 0,5 a megadott skálánál | elsődleges |
+| Elasticsearch `distance_feature` | hozzáad: súly × pivot / (pivot + távolság), legfeljebb a súlyt | elsődleges |
+| Qdrant formula-lekérdezés | a dokumentált időpélda hozzáad: pontszám + 0,1 × exp_decay (180 napos skála, 0,5 a felezőpont); a szorzó azért kell, mert az RRF-pontszámok kicsik | elsődleges; a példát egy második lekérés is megerősítette, de az oldal második fele kivonatként jött, nem szó szerint |
+| Apache Solr | `bf` hozzáad, a `boost` szoroz; a dokumentáció a szorzót ajánlja, mert az összeadás hatása a pontszámok nagyságától függ | elsődleges |
+| Azure AI Search `freshness` | az RRF-fel egyesített találatokra alkalmazott erősítés, amely egy megadott időtartamon túl megszűnik | elsődleges; a pontos képlet nincs az oldalon |
+| Vespa `freshness` | 0 és 1 közötti jellemző, a kombinálás a felhasználóé | elsődleges |
+| LangChain `TimeWeightedVectorStoreRetriever` | hozzáad: hasonlóság + (1 − 0,01)^órák | elsődleges (forráskód) |
+| Park és társai 2023 (Generative Agents) | súlyozott összeg: frissesség, fontosság, relevancia, mindegyik 0 és 1 közé normálva | csak másodlagos forrásból |
+| Li és Croft 2003; Dong és társai 2010 | időalapú prior; kor csak a frissességre érzékeny kérdéseknél | nem sikerült megnyitni, csak összefoglalóból |
+
+- **Egyetlen bevett alapérték nincs.** A szorzás és a korlátos összeadás egyaránt elterjedt; a közös szokás annyi, hogy a csillapítás a megadott skálánál 0,5.
+- A Qdrant példájának 0,1-es szorzója nem vehető át: a mi pontszámaink 0,011 és 0,033 közé esnek, a 0,1 ennek a többszöröse. A minta vehető át, a szám nem.
+- A kort külön RRF-lábként egyik megnézett elsődleges oldal sem dokumentálja.
+- Források: elastic.co/guide/en/elasticsearch/reference/current/query-dsl-function-score-query.html és …/query-dsl-distance-feature-query.html; qdrant.tech/documentation/concepts/hybrid-queries/; solr.apache.org/guide/solr/latest/query-guide/dismax-query-parser.html; learn.microsoft.com/en-us/azure/search/index-add-scoring-profiles; docs.vespa.ai/en/reference/rank-features.html; arxiv.org/abs/2304.03442.
+
+**A választási szabály, a mérés előtt rögzítve.**
+1. A mérce a Találat@10 a hangolható részen, mindkét szondafajtán (100 szó szerinti szonda és 41 kérdés). Másodlagos a Találat@3.
+2. Egy jelölt akkor elég jó, ha a csillapítás nélküli futáshoz képest a Találat@10-ben legfeljebb 2 szondával marad el a szó szerintieken és 1-gyel a kérdéseken, és a 0–30 napos sorban nem rosszabb a mai alapértéknél.
+3. Az elég jók közül azt javaslom, amelyik a legtöbbet tart meg a korból (a legalacsonyabb padló vagy a legnagyobb súly). A „mi a legfrissebb” jellegű kérdéseket a próba nem méri, ezért a kort nem veszem ki jobban, mint amennyit a mérés indokol.
+4. A javasoltat egyszer futtatom a félretett részen, és azt a számot is leírom.
+5. Az `exact` és az `off` viszonyítási pont, nem javaslat: az `exact` a szó szerinti szondákra van szabva, az `off` a felső korlát.
+
+**Jóslat.**
+- A `floor:0.9` és a `floor:0.95` elég jó lesz mindkét szondafajtán. A `floor:0.8` a szó szerinti szondák 91–365 napos sorában 90% fölötti Találat@10-et ad.
+- A `bonus:0.25` nagyjából a `floor:0.9` számait hozza.
+- Az `exact` a szó szerinti szondákon az `off` közelében lesz, a kérdéseken a mai alapérték és az `off` között.
+- Nem tudom: melyik jelölt tartja meg legjobban az első helyet, és hogy a `rank` másképp viselkedik-e, mint a `bonus`.
+
+**Varrat.** Helyben az `npm test` a pontozófüggvényen (kész). A szerveren a felidézés-próba: előbb az alapérték a mai kérdésfutás számait adja-e vissza (25,4 / 47,5 / 74,6), aztán a jelöltek a hangolható részen.
 
 **Nyitott kérdések Robinak, a javaslatommal.**
 1. **Mi a csillapítás célja?** Javaslat: a kor csak a közel egyforma erősségű találatok között döntsön; ami jobban egyezik, az legyen elöl, akármilyen régi. Ez a 3. elvből következik, de kimondani neked kell, mert a 7.3 szerződés szövege lesz.
@@ -733,6 +811,54 @@ A brandBrain módszertanát vesszük át (`docs/comparison-question-battery.md`)
     - (1) Hibás projektcímkék: a Grok Secretary naptár-thoughtok „Bizi”-ként vannak címkézve.
     - (2) Az `effective_date` sok Gmail-thoughtnál a mentés vagy frissítés napja, nem az eseményé (pl. júniusi brief szept. 24-i dátummal), ezért ma az előtte/utána sorrend sem megbízható.
     - (3) Folyamatlépés és prioritás egyáltalán nincs a modellben. Ezek a 5a-séma kötelező új elemei: `process`/`step` típus és `priority` mező.
+- [x] **B réteg, 2. átnézési kör (2026-10-19): 20/20 kész** → `tasks/evaluator/ch11-review-round2-2026-10-19.json`.
+  - Eredmény: 11 jóváhagyott (01–04, 10–15, 18), 9 elvetett (05–09, 16, 17, 19, 20).
+  - **Az „elvetve” itt azt jelenti, hogy a javaslatom volt rossz.** A mondat használható, a helyes adat a `note`-ban van.
+  - A „most” mezők 10-09-iek, mérés előtt frissíteni kell őket.
+  - Nyitott kérdés: a 14-es „Elfogadták azóta a rendeletet?” megválaszolatlan maradt.
+  - **Sémakövetelmények az 5a-hoz** (Robi megjegyzéseiből; a (3) mellé):
+    - (4) **A következő lépés gazdája** (04, 05): nem mindig Robi, lehet Nagy Krisztián vagy Simon Krisztián (WPP). Követni kell, mi Robié és mi másé.
+    - (5) **Az ügyfél és a partner külön szerep** (01, 05): az Erste az ügyfél, a WPP Media külső partner (3rd party).
+    - (6) **Termékcsalád ≠ célcsoport** (05):
+      - A MARKET termékcsalád az Erstén belül (MARKET app, podcast, TBSZ, befektetési termékek), a kéréseit jellemzően Varfi Tamás közvetíti.
+      - A „World affluens” célcsoport: a WPP célcsoportban gondolkodik, az Erste termékben.
+    - (7) **Egymást fedő szálak** (07): a Bird egy másik szálon Bodis Annával is fut. Látni kell, mely szálak tartoznak össze, és hány szál fut egy témában.
+    - (8) **Megszólaló** (06): egy levélnél egy ember, egy szálnál több megszólaló lehet.
+    - (9) **Névhasználati szabály** (08): a ConfAI-ban sem a „HINT map”, sem a „hint” szó nem jelenik meg. Ott „jelentéstérkép” a neve; több meetingből derül ki.
+    - (10) **Utána-láncok, amiket a brain nem lát:**
+      - (04) Minden ERSTE-anyaghoz tartozik egy MessagingMatrix share link és egy Google Slides gyártáskövető dia.
+      - (09) Az IH után ConfAI-riportok és a Supabase lejjebb állítása a csúcsterhelés után.
+    - (11) **Elemtípus: felderítés vagy eszközmegosztás, nem projektlépés** (18). Ilyen Molnár Zsombor fal.ai-linkje: nincs prioritása, nem ArtAI, legfeljebb az instore videókhoz kapcsolódhat.
+    - (12) **Hatás a projektre és eszkaláció** (14). Az OOH-rendelet a projekt jövőjét veszélyezteti, mert ha kikerülnek a megjelenési helyek, kétséges a folytatás.
+      - Robi ezt prioritásnak venné: meg kell teremteni az RMT Országtuning digital first jövőjét.
+      - Andi Bélánál és Bényei Krisztánál kell előhozni.
+      - A brainnek látnia kell, hogy egy külső hír projektkockázat, és kinek kell szólni róla.
+    - (13) **Álláspont és hiányzó láncszem** (17). A ParlamentAI-nál a Telekom mindenképp akarja a projektet, a jog nem tudja elkaszálni, a jogi aggályokat kezelni kell, és ezt meg is teszik.
+      - A hiányzó láncszem a parlamenti információ.
+      - Ennek forrásai: Telex, PR Mária és Labanc László.
+      - Kell egy blokkoló vagy függőség mező, a felelőssel.
+    - (14) **Távollét és helyettes jegyzetelés** (16). Volt egy meeting, ahol Robi nem volt ott, csak a naptárában szerepelt, és a Fireflies jegyzetelt helyette. A brainnek jelölnie kell, ha Robi nem volt jelen.
+      - Visszatérő vállalás: a conviction score gyorsítása és ellenőrzése nem ronthatja a minőséget, és ezt Robinak rendszeresen igazolnia kell.
+      - A HINT-map repó todo-ja (a promptok és a modell legyenek a settingsben, hogy más is lássa, mi alapján számol) `repo_doc`-élként kapcsolódjon.
+      - Ténybeli javítás: a staging a `hintmap.beliczki.hu`-n futott és fut ma is; az átköltözés a `hintmap.humanody.com`-ra folyamatban van.
+    - (15) **Fogalom-dosszié és szintézis** (19). A PMMID darabjai relevánsak, de összképet nem adnak arról, mi ez, mivel jár és mi kerülne a 2. csomagba.
+      - Változás: az audience és a topic termék-előtagot kapott (`SZK_aud…`, `SZK_topic…`); innentől a PMMID állandó alapazonosító.
+      - Fogalomhoz (definíció + állapot) kell egy saját egység; ez lehet dosszié vagy synthesis.
+      - Az állapot a repóból derülne ki.
+    - (16) **Torz átirat mint anchor** (20). A „nep” és „azt képzünk gráfokat” érthetetlen, és ezt a gold nem veheti át. Ez az lm-01 tanulsága: a gold az igazság, nem az elhangzott mondat.
+      - A háttér: a gráfképzés egy Codex-tanulmány volt arról, hányféle értelmes gráf építhető a brainben fellelhető információkból.
+      - Az alapadat Béla Perplexity-kísérleteiből és Barta Attila SharePoint-megosztásából jött; a két forrás csak 10–30%-ban fedi át egymást.
+      - Ennek n+1-edik változata a HINT-map jelentéstérkép lehet; itt fedi át a ConfAI-t és a lehetséges brainhasználatot.
+      - Az érdekesebb rész a bizonyítékgráf. Ezt érthetőbbé kell tenni.
+    - (17) **Fájl- és repótudás kell ezekhez a kérdésekhez** (Robi, 2026-10-19). Több helyes válasz csak egy fájlban vagy egy repóban van meg:
+      - 19: a PMMID állapota a MessagingMatrix-repóból;
+      - 16: a HINT-map repó todo-ja;
+      - 04: a MessagingMatrix share link és a Slides gyártáskövető;
+      - 20: a Codex gráftanulmány, Béla Perplexity-anyaga és Barta Attila SharePoint-megosztása.
+
+      Ma a repó-tudás csak `repo_doc` (README, ROADMAP, CLAUDE.md, tasks, docs), a fájloknak pedig csak a katalógussoruk van meg, a tartalmuk nincs.
+
+      Ez a vizuális oldal-pipeline (`docs/vizualis-anyagok-terv-2026-10-16.md`) és a `repo_doc` lefedettségének erős indoka. Mérés előtt és után ezen a 20 kérdésen kell nézni.
 - [ ] **Gépi mérések, gold nélkül:**
   - capture ack p95;
   - indexelési idő;

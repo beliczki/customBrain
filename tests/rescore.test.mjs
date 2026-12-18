@@ -90,3 +90,100 @@ test('the recency formula lives in server/rescore.js only', () => {
   assert.ok(!/days\s*\/\s*90/.test(search), 'server/routes/search.js still computes its own decay');
   assert.match(search, /from '\.\.\/rescore\.js'/);
 });
+
+// --- candidate recency rules (tasks/todo.md, time-decay plan, slice 3) ---
+// Measured behind the switch; the default above stays as it is. Every candidate
+// has to meet the target and keep the tie-break.
+
+const CANDIDATES = ['off', 'floor:0.8', 'floor:0.9', 'floor:0.95', 'bonus:0.25', 'bonus:0.5', 'rank:0.25', 'rank:0.5', 'exact'];
+
+test('parseRecency reads the switch of the probe script', async () => {
+  const { parseRecency } = await import('../server/rescore.js');
+  assert.equal(parseRecency('default'), true);
+  assert.equal(parseRecency('off'), false);
+  assert.deepEqual(parseRecency('floor:0.8'), { rule: 'floor', floor: 0.8 });
+  assert.deepEqual(parseRecency('bonus:0.25'), { rule: 'bonus', weight: 0.25 });
+  assert.deepEqual(parseRecency('rank:0.5'), { rule: 'rank', weight: 0.5 });
+  assert.deepEqual(parseRecency('exact'), { rule: 'exact' });
+  for (const bad of ['floor', 'floor:1.2', 'floor:-0.1', 'bonus:0', 'rank:x', 'gauss:3', '']) {
+    assert.throws(() => parseRecency(bad), /recency rule/, bad);
+  }
+});
+
+test('rescore refuses a rule it does not know', () => {
+  assert.throws(() => rescore([{ id: 'a', kind: 'thought', score: 0.03, created_at: daysAgo(1) }], { now: NOW, recency: { rule: 'gauss' } }), /recency rule/);
+});
+
+test('every candidate: an old hit that is first on both legs beats a fresh hit that is twentieth on one', async () => {
+  const { parseRecency } = await import('../server/rescore.js');
+  for (const name of CANDIDATES) {
+    const old = { ...oldExact, evidence: 'bm25_exact' };
+    const fresh = { ...freshLoose, evidence: 'weak_semantic' };
+    assert.equal(rescore([fresh, old], { now: NOW, recency: parseRecency(name) })[0].id, 'old-exact', name);
+  }
+});
+
+test('every candidate but "off": of two equally strong hits the fresher comes first', async () => {
+  const { parseRecency } = await import('../server/rescore.js');
+  for (const name of CANDIDATES.filter((candidate) => candidate !== 'off')) {
+    const out = rescore([
+      { id: 'older', kind: 'thought', score: rrf(3, 3), evidence: 'weak_semantic', created_at: daysAgo(200) },
+      { id: 'newer', kind: 'thought', score: rrf(3, 3), evidence: 'weak_semantic', created_at: daysAgo(20) },
+    ], { now: NOW, recency: parseRecency(name) });
+    assert.deepEqual(out.map((hit) => hit.id), ['newer', 'older'], name);
+  }
+});
+
+test('floor: the factor goes from 1 today towards the floor and never below it', () => {
+  const one = (days, floor) => rescore([{ id: 'a', kind: 'thought', score: 1, created_at: daysAgo(days) }], { now: NOW, recency: { rule: 'floor', floor } })[0].score;
+  assert.ok(close(one(0, 0.8), 1));
+  assert.ok(close(one(90, 0.8), 0.9), 'half of the way down at 90 days');
+  assert.ok(close(one(180, 0.9), 0.9 + 0.1 / 3));
+  const ancient = one(100000, 0.8);
+  assert.ok(ancient > 0.8 && ancient < 0.801, String(ancient));
+});
+
+test('bonus: age adds at most weight/61, the worth of one first place on one leg', () => {
+  const one = (days) => rescore([{ id: 'a', kind: 'thought', score: 0.02, created_at: daysAgo(days) }], { now: NOW, recency: { rule: 'bonus', weight: 0.5 } })[0].score;
+  assert.ok(close(one(0), 0.02 + 0.5 / 61));
+  assert.ok(close(one(90), 0.02 + 0.25 / 61));
+  assert.ok(one(100000) > 0.02 && one(100000) < 0.02 + 0.001 / 61);
+});
+
+test('rank: age is one more ranked list, fused with a weight', () => {
+  const out = rescore([
+    { id: 'oldest', kind: 'thought', score: 0.03, created_at: daysAgo(300) },
+    { id: 'middle', kind: 'thought', score: 0.02, created_at: daysAgo(40) },
+    { id: 'freshest', kind: 'thought', score: 0.01, created_at: daysAgo(2) },
+  ], { now: NOW, recency: { rule: 'rank', weight: 0.5 } });
+  const score = Object.fromEntries(out.map((hit) => [hit.id, hit.score]));
+  assert.ok(close(score.freshest, 0.01 + 0.5 / 61));
+  assert.ok(close(score.middle, 0.02 + 0.5 / 62));
+  assert.ok(close(score.oldest, 0.03 + 0.5 / 63));
+  assert.deepEqual(out.map((hit) => hit.id), ['oldest', 'middle', 'freshest']);
+});
+
+test('exact: a hit found by its own words does not age, the others age as today', () => {
+  const out = rescore([
+    { id: 'exact', kind: 'thought', score: 0.03, evidence: 'bm25_exact', created_at: daysAgo(90) },
+    { id: 'title', kind: 'thought', score: 0.03, evidence: 'exact_title', created_at: daysAgo(90) },
+    { id: 'loose', kind: 'thought', score: 0.03, evidence: 'weak_semantic', created_at: daysAgo(90) },
+    { id: 'dense', kind: 'thought', score: 0.03, evidence: 'high_dense', created_at: daysAgo(90) },
+  ], { now: NOW, recency: { rule: 'exact' } });
+  const score = Object.fromEntries(out.map((hit) => [hit.id, hit.score]));
+  assert.deepEqual([score.exact, score.title], [0.03, 0.03]);
+  assert.ok(close(score.loose, 0.015) && close(score.dense, 0.015));
+});
+
+test('every candidate: a dossier does not age and keeps its weights', async () => {
+  const { parseRecency } = await import('../server/rescore.js');
+  for (const name of CANDIDATES) {
+    const hits = (age) => [{ id: 'd', kind: 'dossier', title: 'Bird', score: 0.02, evidence: 'canonical_dossier', created_at: daysAgo(age) }];
+    const recency = parseRecency(name);
+    const young = rescore(hits(1), { now: NOW, isNamed: () => true, recency })[0].score;
+    const old = rescore(hits(400), { now: NOW, isNamed: () => true, recency })[0].score;
+    const unnamed = rescore(hits(400), { now: NOW, isNamed: () => false, recency })[0].score;
+    assert.ok(close(young, old), `${name}: a dossier's score does not depend on its age`);
+    assert.ok(close(old / unnamed, DOSSIER_BOOST / UNNAMED_DOSSIER), `${name}: named and unnamed keep their ratio`);
+  }
+});
