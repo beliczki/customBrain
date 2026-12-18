@@ -10,7 +10,7 @@
 // unchanged for now. `recency: false` measures the search without age, and the
 // candidate rules at the end of this file bound what age can do; the recall
 // probe runs them, no caller in the server does.
-// See tasks/todo.md, the time-decay plan.
+// See tasks/backlog/dontesek-2026-11-23-a-szemantikai-modell-12-kerdese-es-a-bel.md, the time-decay plan.
 
 // Canonical dossiers (People/Projects/Topics) are curated truth — they should
 // outrank a stale raw thought on overlapping content. Modest multiplier;
@@ -41,7 +41,7 @@ export function recencyFactor({ effective_date, created_at }, now = Date.now()) 
 // The date an entry is about: the content date when there is one, else the capture date.
 const contentTime = ({ effective_date, created_at }) => new Date(effective_date || created_at).getTime();
 
-// --- The recency rules (tasks/todo.md, time-decay plan, slice 3) ---
+// --- The recency rules (tasks/backlog/dontesek-2026-11-23-a-szemantikai-modell-12-kerdese-es-a-bel.md, time-decay plan, slice 3) ---
 // `default` is what every caller gets. The others are candidates: each bounds
 // what age can do to a fused score, so that age decides only between hits of
 // nearly equal strength. `factor` is recencyFactor (1 today, a half at 90 days);

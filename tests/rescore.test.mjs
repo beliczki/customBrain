@@ -80,7 +80,7 @@ test('without age, an old hit that is first on both legs beats a fresh hit that 
 });
 
 test('by default, an old hit that is first on both legs beats a fresh hit that is twentieth on one',
-  { todo: 'the target; today the fresh hit wins. Becomes a plain test when the default changes (tasks/todo.md, time-decay plan, slice 4)' },
+  { todo: 'the target; today the fresh hit wins. Becomes a plain test when the default changes (tasks/backlog/dontesek-2026-11-23-a-szemantikai-modell-12-kerdese-es-a-bel.md, time-decay plan, slice 4)' },
   () => {
     assert.equal(rescore([freshLoose, oldExact], { now: NOW })[0].id, 'old-exact');
   });
@@ -91,7 +91,7 @@ test('the recency formula lives in server/rescore.js only', () => {
   assert.match(search, /from '\.\.\/rescore\.js'/);
 });
 
-// --- candidate recency rules (tasks/todo.md, time-decay plan, slice 3) ---
+// --- candidate recency rules (tasks/backlog/dontesek-2026-11-23-a-szemantikai-modell-12-kerdese-es-a-bel.md, time-decay plan, slice 3) ---
 // Measured behind the switch; the default above stays as it is. Every candidate
 // has to meet the target and keep the tie-break.
 
