@@ -263,7 +263,7 @@ Mai állapot:
 - [ ] Minden kliensnél **valós `tools/call` az nginx-logban** (nem a modell önbevallása alapján; memória-szabály), mind a 4 kliensre.
 - [x] **0.50.0: a fő végpont is stateless** (Robi döntése: nem várunk a botra, az átállás őt is lefedi). A `/mcp/http` és a `/mcp/http-stateless` ugyanazt a handlert kapja. A stateful `handleMcpHttp` egy kiadáson át bekötetlenül megmarad visszaállásnak.
 - [x] Deploy után (20:24 UTC): Robi lefuttatta a Grok botot → csak `grok-connectors-manager/0.1.0` a `/mcp/http-stateless`-en, valódi `tools/call` (81 KB). `Cursor/1.0.0` 20:05 óta egyik végponton sincs; valószínűleg a bot már a connectoron megy (nem bizonyított). Deploy óta senki nem hívja a `/mcp/http`-t; ha a Cursor-út visszatér, ott jelenik meg.
-- [ ] Következő kiadás: `handleMcpHttp` + `httpTransports` törlése.
+- [x] Következő kiadás: `handleMcpHttp` + `httpTransports` törlése. (0.78.6)
 - [ ] Nem része: SDK-major vagy az új spec bevezetése. Az csak akkor jön, ha az SDK kiadja.
 
 ## Verzió

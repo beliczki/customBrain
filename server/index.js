@@ -27,9 +27,9 @@ import traceRouter from './routes/trace.js';
 import agentRunsRouter from './routes/agent-runs.js';
 import { startGraphCache } from './graph-cache.js';
 import { getVaultContext } from './drive-context.js';
-import { handleMcpHttp, handleMcpHttpStateless } from './mcp.js';
+import { handleMcpHttpStateless } from './mcp.js';
 
-// Stateful (session) MCP and its stateless sibling share auth and raw-body handling.
+// Both MCP paths share auth and raw-body handling.
 const MCP_PATHS = new Set(['/mcp/http', '/mcp/http-stateless']);
 import { validateToken as validateMcpToken } from './mcp-token-store.js';
 import { isBlocked as rateLimitCheck, recordSuccess as rateLimitOk, recordFailure as rateLimitBad } from './rate-limiter.js';
@@ -137,10 +137,9 @@ app.use((req, res, next) => {
     : (req.query.token || '');
 
   if (MCP_PATHS.has(req.path)) {
-    // Carry the validated record through to handleMcpHttp: which tools get
-    // registered, and which session this caller may reuse, both depend on WHICH
-    // token this is — not merely that it was valid. Validating and then dropping
-    // the identity is what let a clipper token reach the Gmail tools (0.41.3).
+    // Carry the validated record through to handleMcpHttpStateless: which
+    // tools get registered depends on WHICH token this is — not merely that it
+    // was valid. Validating and then dropping the identity is what let a clipper token reach the Gmail tools (0.41.3).
     const record = rawToken ? validateMcpToken(rawToken) : null;
     if (record) {
       req.mcpPrincipal = record;
@@ -216,8 +215,6 @@ app.use(traceRouter);
 app.use(agentRunsRouter);
 
 // MCP endpoint (Streamable HTTP only). Both paths are stateless since 0.50.0.
-// handleMcpHttp (stateful) stays imported for one release as the rollback:
-// point /mcp/http back at it and redeploy.
 app.all('/mcp/http', handleMcpHttpStateless);
 app.all('/mcp/http-stateless', handleMcpHttpStateless);
 

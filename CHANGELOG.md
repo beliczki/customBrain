@@ -2,6 +2,13 @@
 
 Semantic versioning (`major.minor.patch`). One version for all of customBrain: the root `package.json`, plus `extension/manifest.json` because Chrome requires its own. Since 0.39.1 `server/package.json` and `client/package.json` carry no `version` field.
 
+## 0.78.6 — 2026-12-29
+
+**The old stateful MCP handler is gone. No behaviour change.**
+
+- `handleMcpHttp` and its in-memory session map `httpTransports` are removed from `server/mcp.js`, with the unused import in `server/index.js`. They were kept unmounted since 0.50.0 as the rollback; `/mcp/http` and `/mcp/http-stateless` both use `handleMcpHttpStateless`, as before.
+- Going back to protocol sessions now means reverting this release.
+
 ## 0.78.5 — 2026-12-29
 
 **Candidate recency rules for the recall probe, and one file per task under `tasks/`. The ranking agents get is unchanged.**
