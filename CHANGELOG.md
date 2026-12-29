@@ -10,6 +10,7 @@ Semantic versioning (`major.minor.patch`). One version for all of customBrain: t
 - **`/stats`** also returns `node`, the Node version that runs the server. The MCP `brain_stats` tool is unchanged.
 - **`Dockerfile` deleted**, with the `server` service in `docker-compose.yml`. Production never used it, and it could not start: it left out `agent/`, which `server/mcp.js` imports. `docker compose up -d` now starts Qdrant only.
 - **Lockfiles in git:** the root and `server/` ones are the files production was installed from, the `client/` one is from the Mac, where the client is built. Until now `.gitignore` excluded them, so an install could bring other packages than the ones that run.
+- **Lockfile clean-up:** `youtube-transcript` is out of the root lockfile; no `package.json` asks for it and no code uses it. No other package version changed. The deploy steps say `npm ci` instead of `npm install`, so an install follows the lockfile and never rewrites it.
 
 ## 0.78.4 — 2026-11-23
 

@@ -205,7 +205,7 @@ Run the server-side steps in the repo folder on the box.
 2. `pm2 stop custombrain`
 3. `fuser -k 3000/tcp`. `pm2 stop` alone does not reliably free the port.
 4. `git pull --ff-only`
-5. If a `package.json` changed, `npm install` in that folder. The root and `server/` have separate dependency trees.
+5. If a `package.json` or `package-lock.json` changed, `npm ci` in that folder: it installs exactly what the lockfile says and never rewrites it. The root and `server/` have separate dependency trees.
 6. `pm2 start custombrain`, then `pm2 save`.
 
 ### After the deploy
