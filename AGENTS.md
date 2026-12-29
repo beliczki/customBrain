@@ -191,7 +191,7 @@ Vite + React 19 + Tailwind 3. Components in `client/src/components/`. Navigation
 
 Production is `brain.beliczki.hu`. Which box that is, how to reach it, and where the repo sits on it are in `~/.agents/infra-map.md`: "Box B", the `brain.beliczki.hu` row. Read it before any deploy or ssh. This repo is public, so no IP, ssh user, ssh port, key name or server path goes into it.
 
-pm2 runs the server behind nginx on port 3000. Docker runs only Qdrant. The `Dockerfile` is not what production runs: it leaves out `agent/` and `client/`. What is done once on a new server (auto-intake setup, crontab) is in `DEPLOYMENT.md`.
+pm2 runs the server behind nginx on port 3000. Docker runs only Qdrant. What is done once on a new server (auto-intake setup, crontab) is in `DEPLOYMENT.md`.
 
 ### Rules
 - Every ssh command needs Robi's approval, one action at a time. Production reads and writes are never blanket-authorized.
@@ -212,7 +212,7 @@ Run the server-side steps in the repo folder on the box.
 pm2 showing "online" is not proof that the new code serves.
 
 - The process that owns port 3000 is the pid pm2 tracks: compare `ss -ltnp | grep :3000` with `pm2 status custombrain`. A different pid is a zombie from an earlier start. Kill it by pid, then start `custombrain` again.
-- `/stats` returns the version that is in the root `package.json`.
+- `/stats` returns the version that is in the root `package.json`, and in `node` the Node version that runs the server (24 or newer).
 - Fetch one response that changed in this release. If it still shows the old text, old code is serving.
 - In the pm2 log, look for activity after the restart time. The "server running" line may be from an earlier start.
 

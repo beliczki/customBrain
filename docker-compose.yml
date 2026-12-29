@@ -8,14 +8,5 @@ services:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
 
-  server:
-    build: .
-    ports:
-      - "3000:3000"
-    depends_on:
-      - qdrant
-    env_file: .env
-    restart: unless-stopped
-
 volumes:
   qdrant_data:

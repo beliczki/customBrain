@@ -40,7 +40,7 @@ Each step has:
 
 ---
 
-## Step 2 — Base install (node 20, docker, nginx, certbot, pm2)
+## Step 2 — Base install (node 24, docker, nginx, certbot, pm2)
 
 **Goal**: install system-level dependencies needed by every later step.
 

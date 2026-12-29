@@ -2,6 +2,15 @@
 
 Semantic versioning (`major.minor.patch`). One version for all of customBrain: the root `package.json`, plus `extension/manifest.json` because Chrome requires its own. Since 0.39.1 `server/package.json` and `client/package.json` carry no `version` field.
 
+## 0.78.7 — 2026-12-29
+
+**The repo states the Node version it needs, and the lockfiles are in git. No behaviour change beyond one new field.**
+
+- **Node 24:** the three `package.json` files say `"engines": { "node": ">=24" }`. Production has run Node 24 since 2026-11-24; the repo never said so. npm only warns on an older Node.
+- **`/stats`** also returns `node`, the Node version that runs the server. The MCP `brain_stats` tool is unchanged.
+- **`Dockerfile` deleted**, with the `server` service in `docker-compose.yml`. Production never used it, and it could not start: it left out `agent/`, which `server/mcp.js` imports. `docker compose up -d` now starts Qdrant only.
+- **Lockfiles in git:** the root and `server/` ones are the files production was installed from, the `client/` one is from the Mac, where the client is built. Until now `.gitignore` excluded them, so an install could bring other packages than the ones that run.
+
 ## 0.78.4 — 2026-11-23
 
 **Question probes for the recall measurement: the same entries, asked the way a person would ask. No behaviour change.**

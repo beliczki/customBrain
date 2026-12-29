@@ -3,7 +3,6 @@ node_modules/
 service-account.json
 client_secret*.json
 client/dist/
-package-lock.json
 
 # Local-only artifacts (not committed).
 # NOTE: git has no trailing-comment syntax in .gitignore — a `pattern  # note`
