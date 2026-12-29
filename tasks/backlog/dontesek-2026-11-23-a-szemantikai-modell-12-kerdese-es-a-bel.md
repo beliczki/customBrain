@@ -272,6 +272,7 @@ Egyetlen irodalmi alapértékről nem tudok; a bevett gyakorlat áttekintése, f
 - [ ] **3. Képletek mérése.** A jelöltek a kapcsoló mögött futnak, az éles alapérték nem változik. Mindegyik a hangolható részen, mindkét szondafajtával; a legjobb a félretett részen is. A bevett gyakorlat áttekintése forrásokkal.
   - **Robi go-ja megvan (2026-11-23: „Igen, 3. szelet”).**
   - **A kód kész, a szerveren még nincs kint (2026-11-23).** A jelöltek a `server/rescore.js`-ben vannak, a próbascript `--decay <szabály>` kapcsolója hívja őket; a szerver egyetlen hívója sem ad át szabályt, tehát mindenki a mai alapértéket kapja. A `--part tuning|held-out` kapcsoló csak a készlet egyik részét futtatja. `npm test`: 54 próbából 53 megy át, egy a célt rögzíti; az új próbák előbb pirosak voltak.
+  - **0.78.5-ként pull requestben (2026-12-29),** Robi jóváhagyásával. A deploy és a mérés a szerveren külön go.
   - **A scriptet helyben nem futtattam** (nincs helyi tár); a két új kapcsoló a szerveren fut először.
   - A jelöltek, a források, a választási szabály és a jóslat lent, a „3. szelet” részben.
 - [ ] **4. Az új alapérték** (átnézés után, külön go): minor verzió, mert a keresés viselkedése változik; a CHANGELOG-ba az előtte–utána számok; a modell 7.3 szerződésének szövege.
