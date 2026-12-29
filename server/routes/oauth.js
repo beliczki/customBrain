@@ -5,7 +5,7 @@
 //   - Token endpoint at /oauth/token (PKCE OR client_secret_basic OR client_secret_post)
 //   - Dynamic Client Registration (RFC 7591) at /oauth/register
 //
-// See tasks/todo.md (0.25.0 OAuth) for the design rationale.
+// See tasks/backlog/oauth-2-0-for-mcp-grok-claude-desktop-ready-new-2026-05-19.md (0.25.0 OAuth) for the design rationale.
 
 import { Router } from 'express';
 import { URL } from 'node:url';

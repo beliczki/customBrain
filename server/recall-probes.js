@@ -243,6 +243,14 @@ export function buildQuestionSet(verbatimSet, answers, { now }) {
   return { version: 1, kind: 'question', seed: verbatimSet.seed, created_at: new Date(now).toISOString(), size: probes.length, probes, skipped };
 }
 
+/** The probes of one part: 'tuning' (what a rule may be chosen on), 'held-out' (looked at once, at the end) or 'all'. */
+export function selectPart(probes, part) {
+  if (part === 'all') return probes;
+  if (part === 'tuning') return probes.filter((probe) => !probe.held_out);
+  if (part === 'held-out') return probes.filter((probe) => probe.held_out);
+  throw new Error(`Unknown part "${part}". Use all, tuning or held-out.`);
+}
+
 /**
  * Run every probe through `search(query, limit)` (the real searchThoughts on
  * the server, a fake in the tests). One at a time: the point is the answer the
