@@ -11,11 +11,15 @@
 // Usage (on the server, in the repo folder):
 //   node scripts/recall-probe.js --build [--size 150] [--seed N] [--force]
 //       sample the store once and freeze the probe set
-//   node scripts/recall-probe.js [--limit 10] [--no-decay] [--questions]
+//   node scripts/recall-probe.js [--limit 10] [--questions] [--no-decay | --decay <rule>] [--part tuning|held-out]
 //       run the frozen set and print the table
 //       --questions  run the question probes instead of the verbatim ones
 //       --no-decay   search without the recency factor (a diagnosis, not what
 //                    agents get): shows what age does to the ranking
+//       --decay      a candidate recency rule from server/rescore.js, e.g.
+//                    floor:0.9, bonus:0.25, rank:0.25, exact. Not what agents get.
+//       --part       only the tuning part (a rule is chosen on it) or only the
+//                    held-out part (looked at once, for the rule that was chosen)
 //       --limit 60   also reports Hit@60, i.e. how deep the entry sits
 //   node scripts/recall-probe.js --import-questions [--force] < answers.json
 //       question probes: the entries of some verbatim probes, asked the way a
@@ -31,7 +35,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { applySettingsToEnv } from '../server/config.js';
-import { buildProbeSet, buildQuestionSet, longestSharedRun, quotesTitle, runProbes, summarize, formatSummary } from '../server/recall-probes.js';
+import { buildProbeSet, buildQuestionSet, longestSharedRun, quotesTitle, selectPart, runProbes, summarize, formatSummary } from '../server/recall-probes.js';
+import { parseRecency } from '../server/rescore.js';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 dotenv.config({ path: join(REPO_ROOT, '.env'), quiet: true });
@@ -113,7 +118,10 @@ if (useQuestions && !existsSync(QUESTIONS_PATH)) {
 }
 const set = JSON.parse(readFileSync(useQuestions ? QUESTIONS_PATH : SET_PATH, 'utf8'));
 const limit = Number(valueOf('--limit', '10'));
-const recency = !has('--no-decay');
+const decay = has('--no-decay') ? 'off' : valueOf('--decay', 'default');
+const recency = parseRecency(decay);
+const part = valueOf('--part', 'all');
+const probes = selectPart(set.probes, part);
 const { searchThoughts } = await import('../server/routes/search.js');
 
 const started = Date.now();
@@ -121,19 +129,23 @@ let done = 0;
 const search = async (query, max) => {
   const hits = await searchThoughts(query, max, { recency });
   done += 1;
-  if (done % 25 === 0) console.error(`  ${done}/${set.probes.length}`);
+  if (done % 25 === 0) console.error(`  ${done}/${probes.length}`);
   return hits;
 };
-const results = await runProbes(set.probes, search, { limit });
+const results = await runProbes(probes, search, { limit });
 const ks = [...new Set([1, 3, 10, limit])].filter((k) => k <= limit).sort((a, b) => a - b);
-const summary = summarize(set.probes, results, { now: started, ks });
-console.log(formatSummary(summary, { limit, set, note: recency ? '' : 'NO time decay (diagnosis)' }));
+const summary = summarize(probes, results, { now: started, ks });
+const notes = [
+  decay === 'default' ? '' : decay === 'off' ? 'NO time decay (diagnosis)' : `recency rule ${decay} (a candidate)`,
+  part === 'all' ? '' : `${part} part only`,
+].filter(Boolean);
+console.log(formatSummary(summary, { limit, set, note: notes.join('; ') }));
 
 const runAt = new Date(started).toISOString();
 const seconds = Math.round((Date.now() - started) / 1000);
 const file = `${runAt.replace(/[:.]/g, '-')}.json`;
 mkdirSync(RUNS_DIR, { recursive: true });
-writeFileSync(join(RUNS_DIR, file), JSON.stringify({ run_at: runAt, seconds, limit, recency, set: { kind: set.kind || 'verbatim', seed: set.seed, created_at: set.created_at, size: set.size }, summary, results }, null, 2));
+writeFileSync(join(RUNS_DIR, file), JSON.stringify({ run_at: runAt, seconds, limit, recency, decay, part, set: { kind: set.kind || 'verbatim', seed: set.seed, created_at: set.created_at, size: set.size }, summary, results }, null, 2));
 console.log(`\n${seconds} s. Run saved to state/recall-probe-runs/${file}`);
 // The Qdrant client keeps sockets open; without an exit the process lingers.
 process.exit(0);

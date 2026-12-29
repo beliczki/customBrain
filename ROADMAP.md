@@ -4,7 +4,7 @@
 
 ## SORREND 2026-11-23 (Robi) — alapozás előre
 
-A szemantikai modell 12 döntéséből hét munka lett. A döntések a modell 11. fejezetében vannak (`customBrain - a rendszer szemantikai modellje 2026-11-23 (tervezet).md`), a munkák állapota a `tasks/todo.md` elején. Építés egyszerre egy megy; mindegyik saját tervet kap, és Robi jóváhagyása után indul.
+A szemantikai modell 12 döntéséből hét munka lett. A döntések a modell 11. fejezetében vannak (`customBrain - a rendszer szemantikai modellje 2026-11-23 (tervezet).md`), a munkák állapota a `tasks/backlog/dontesek-2026-11-23-a-szemantikai-modell-12-kerdese-es-a-bel.md` elején. Építés egyszerre egy megy; mindegyik saját tervet kap, és Robi jóváhagyása után indul.
 
 1. Doksijavítás (`AGENTS.md`, `DEPLOYMENT.md`)
 2. Három magától futó ellenőrzés: publikus repó, collection-lista, két MCP-regisztráció
@@ -16,7 +16,7 @@ A szemantikai modell 12 döntéséből hét munka lett. A döntések a modell 11
 
 A 4–7. építés előtt átnézésre megy (Codex és Chief Architect). A modell elfogadása után: generált kódleltár.
 
-**2026-11-23, a kiinduló mérés után (Robi):** az időcsillapítás javítása előrejön, külön tervvel (`tasks/todo.md`). A mérés: a 90 napnál régebbi bejegyzést a `search` a saját szavaival kérdezve 100-ból 35-ször nem adja az első tízben. Az 5. pontban a szál-entitás marad.
+**2026-11-23, a kiinduló mérés után (Robi):** az időcsillapítás javítása előrejön, külön tervvel (`tasks/backlog/dontesek-2026-11-23-a-szemantikai-modell-12-kerdese-es-a-bel.md`, „Időcsillapítás — terv”). A mérés: a 90 napnál régebbi bejegyzést a `search` a saját szavaival kérdezve 100-ból 35-ször nem adja az első tízben. Az 5. pontban a szál-entitás marad.
 
 ## SPEC 2026-10-10 — Ontológia és helyzetcsomag
 
@@ -103,7 +103,7 @@ Felhasználói kérésre elkészült a specifikáció (`mcp-interview-es-grafbej
 
 A specifikáció kitér a párhuzamos subagentes feltárásra is: külön részkérdések, egy közös költségkeret, forrásalapú eredmény-összevonás és minden ágat tartalmazó tokenmérés.
 
-Öt javasolt olvasási tool: `get_brain_ontology`, `interview_brain`, `explore_brain`, `get_brain_evidence`, `read_brain_node`. A specifikáció kész; implementáció nem történt. Előfeltétel az új gráfforrások és forráshorgonyok konkrét felmérése; a helyi kódban meglévő asszociációs gráf nem helyettesíti az állításszintű bizonyítékgráfot. Dokumentációs review és nyomkövetés: [tasks/todo.md](tasks/todo.md).
+Öt javasolt olvasási tool: `get_brain_ontology`, `interview_brain`, `explore_brain`, `get_brain_evidence`, `read_brain_node`. A specifikáció kész; implementáció nem történt. Előfeltétel az új gráfforrások és forráshorgonyok konkrét felmérése; a helyi kódban meglévő asszociációs gráf nem helyettesíti az állításszintű bizonyítékgráfot. Dokumentációs review és nyomkövetés: [tasks/](tasks/).
 
 ---
 
@@ -672,7 +672,7 @@ Elvetve: auto-mutáció éjjel csendben túl kockázatos egy single-user személ
 
 ## P8: Search Quality — RRF hybrid (vector + BM25) — ACTIVE 2026-05-17
 
-**Status (2026-05-17)**: Promoted from DEFERRED → ACTIVE based on live evidence. Replaces P14's planned A→B→C path (project-tag re-rank + synonym dict + Haiku reformulation) with the structural fix the industry converged on: hybrid lexical + dense search with Reciprocal Rank Fusion (RRF). Implementation tasks in `tasks/todo.md` section "Hybrid search (P8)".
+**Status (2026-05-17)**: Promoted from DEFERRED → ACTIVE based on live evidence. Replaces P14's planned A→B→C path (project-tag re-rank + synonym dict + Haiku reformulation) with the structural fix the industry converged on: hybrid lexical + dense search with Reciprocal Rank Fusion (RRF). Implementation tasks in `tasks/backlog/hybrid-search-p8-bm25-sparse-dense-rrf-new-2026-05-17.md` section "Hybrid search (P8)".
 
 ### Empirical evidence (2026-05-17 probe)
 
@@ -1084,7 +1084,7 @@ Updated 2026-05-16 a Roadmap review után (USE IT FIRST gate ✅ passed). Killed
 2. **~~P4f Agenda — MCP + UI preview~~** — DONE (0.15.0 + 0.15.1 refinements + 0.16.0 clickable thoughts modal)
 3. **~~P13A Settings UI~~** — DONE (0.17.0)
 4. **~~P6 Brain Health Check~~** — DONE (0.18.0)
-5. **P8 hybrid search (BM25 + dense + RRF) — ACTIVE NEXT** (promoted 2026-05-17 a "Boris Cherny" probe alapján) — replaces the planned P14 A→B→C path. Scope: sparse vector field + multilingual stemmer (HU+EN) + Qdrant Query API hybrid + RRF + backfill. Estimate ~5–8h. See P8 section above and `tasks/todo.md` "Hybrid search (P8)".
+5. **P8 hybrid search (BM25 + dense + RRF) — ACTIVE NEXT** (promoted 2026-05-17 a "Boris Cherny" probe alapján) — replaces the planned P14 A→B→C path. Scope: sparse vector field + multilingual stemmer (HU+EN) + Qdrant Query API hybrid + RRF + backfill. Estimate ~5–8h. See P8 section above and `tasks/backlog/hybrid-search-p8-bm25-sparse-dense-rrf-new-2026-05-17.md`.
 6. **P17 Topic consolidation + /dream** — Step 1 SHIPPED (0.27.0, topic-aliases capture-time normalization). Step 2 (probe szkript) + Step 3 (/dream skill) queued — futtatás amikor a topic-szótár első néhány canonical-je felkerült Drive-ra és gyűlik proposal-anyag.
 7. **P15 Security hardening** — pre-P16 kötelező pre-req (admin token + Show gomb leverése, ~1.5hr). Defer.
 8. **P16 INSTALL.md teljes step-by-step** (~3-4hr) — átsorolva volt-P13B-ből. Gated egy első barát-tester-en.

@@ -18,18 +18,25 @@ import { upsertPoint, deletePointsByIds } from './qdrant.js';
 
 const MANIFEST_PATH = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'state', 'repo-docs-manifest.json');
 
-// Which files are documentation. docs/ and tasks/ top level only; archives out.
+// Which files are documentation. docs/ and tasks/ top level, plus the one-file-per-task plans in
+// tasks/todo/ and tasks/backlog/ (tasks/done/ is closed work); archives out.
 const ROOT_DOCS = /^(README|ROADMAP|CLAUDE|AGENTS)\.md$/i;
-const DIR_DOCS = /^(docs|tasks)\/[^/]+\.md$/;
+const DIR_DOCS = /^(docs|tasks|tasks\/todo|tasks\/backlog)\/[^/]+\.md$/;
 const TASK_FILE = /^tasks\/|ROADMAP\.md$/i;
 // Hand-set: bigger docs/ files are data (raw transcripts, programmes —
 // confAi2 has 350–560 KB ones), not documentation. Task files and the ROADMAP
-// are exempt: only their open items are kept, and confAi2's tasks/todo.md
-// (~2400 lines) is exactly what must not be missed.
+// are exempt: only their open items are kept, and confAi2's open plans
+// (~2400 lines in the old tasks/todo.md) are exactly what must not be missed.
 const MAX_FILE_BYTES = 100_000;
 const MAX_SECTION_CHARS = 4000;
 const MIN_SECTION_CHARS = 80;
 const MAX_SECTIONS_PER_FILE = 40;
+
+/** Whether the daily sync indexes this repo file (path from the repo root, size in bytes). */
+export function isRepoDoc(path, size) {
+  return (ROOT_DOCS.test(path) || DIR_DOCS.test(path))
+    && !/archive/i.test(path) && (TASK_FILE.test(path) || size <= MAX_FILE_BYTES);
+}
 
 async function gh(path) {
   const res = await fetch(`https://api.github.com${path}`, {
@@ -91,8 +98,7 @@ export async function syncRepoDocs(repos) {
     if (r.error) { report.push({ repo: r.repo || r.dossier, skipped: r.error }); continue; }
     const tree = await gh(`/repos/${r.repo}/git/trees/${r.default_branch}?recursive=1`);
     if (tree.truncated) throw new Error(`${r.repo}: git tree truncated — the file list is incomplete`);
-    const files = tree.tree.filter((t) => t.type === 'blob' && (ROOT_DOCS.test(t.path) || DIR_DOCS.test(t.path))
-      && !/archive/i.test(t.path) && (TASK_FILE.test(t.path) || t.size <= MAX_FILE_BYTES));
+    const files = tree.tree.filter((t) => t.type === 'blob' && isRepoDoc(t.path, t.size));
     let indexed = 0; let sectionsIndexed = 0; let deleted = 0;
     const seen = new Set();
     for (const f of files) {

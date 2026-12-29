@@ -1,5 +1,5 @@
 // OAuth 2.0 client + auth code storage for the customBrain MCP server.
-// See tasks/todo.md (0.25.0 OAuth) for the design and scope rationale.
+// See tasks/backlog/oauth-2-0-for-mcp-grok-claude-desktop-ready-new-2026-05-19.md (0.25.0 OAuth) for the design and scope rationale.
 //
 // Persistence:
 //   - Clients: state/oauth-clients.json (atomic write, scrypt-hashed secrets).

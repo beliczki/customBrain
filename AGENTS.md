@@ -25,7 +25,7 @@ There is no `.env` on the local Mac filesystem (it lives at the repo root on the
 - **Brain with `TODO-<NAME>` marker** — spec-grade handoffs other Claude sessions execute from (e.g. `TODO-STEAL-4-MEMMOLT`, `TODO-DEMO-INFRA-v1`). Searchable from any future session, audit-preserved.
 - **`CHANGELOG.md`** — what shipped, per version.
 - **`archive/` in the Drive folder** — finished plan history (pre-0.3.0 era).
-- **`tasks/todo.md`** — the plan of the change in hand, as the global loop asks (touches, door, prediction, seam, slices, review). `ROADMAP.md` stays the priority list.
+- **`tasks/todo/<branch>.md`** — the plan of the change in hand, as the global loop asks (touches, door, prediction, seam, slices, review). `ROADMAP.md` stays the priority list.
 
 ## Versioning
 Semver (`major.minor.patch`). **One version for all of customBrain, and it lives in the root `package.json` — bump only that.** `server/package.json` and `client/package.json` carry no `version` field on purpose: the UI badge reads the version from `/stats`, so it shows what is actually running.

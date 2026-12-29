@@ -1,8 +1,6 @@
 # Node 24 close-out in the repo
 
-Status: approved by Robi on 2026-12-29 (delete the `Dockerfile`), built, pull request open. Closes slices 2 and 3 of the plan of 2026-11-23 ("Node 24 a customBrain alatt"). One pull request, no deploy.
-
-This is a separate file because the unpushed split of `tasks/todo.md` moves open plans to `tasks/todo/`.
+Status: approved by Robi on 2026-12-29 (delete the `Dockerfile`), built, merged with pull request 2. Closes slices 2 and 3 of the plan of 2026-11-23 ("Node 24 a customBrain alatt"). One pull request, no deploy.
 
 ## Checked on 2026-12-29
 - Production moved to Node 24.22.3 on 2026-11-24, crons included (session report of that day; the server was not read again).

@@ -12,6 +12,23 @@ Semantic versioning (`major.minor.patch`). One version for all of customBrain: t
 - **Lockfiles in git:** the root and `server/` ones are the files production was installed from, the `client/` one is from the Mac, where the client is built. Until now `.gitignore` excluded them, so an install could bring other packages than the ones that run.
 - **Lockfile clean-up:** `youtube-transcript` is out of the root lockfile; no `package.json` asks for it and no code uses it. No other package version changed. The deploy steps say `npm ci` instead of `npm install`, so an install follows the lockfile and never rewrites it.
 
+## 0.78.6 — 2026-12-29
+
+**The old stateful MCP handler is gone. No behaviour change.**
+
+- `handleMcpHttp` and its in-memory session map `httpTransports` are removed from `server/mcp.js`, with the unused import in `server/index.js`. They were kept unmounted since 0.50.0 as the rollback; `/mcp/http` and `/mcp/http-stateless` both use `handleMcpHttpStateless`, as before.
+- Going back to protocol sessions now means reverting this release.
+
+## 0.78.5 — 2026-12-29
+
+**Candidate recency rules for the recall probe, and one file per task under `tasks/`. The ranking agents get is unchanged.**
+
+- **Why:** the measurements of 2026-11-23 showed that age outweighs the match. On question probes, an entry 91–365 days old comes first in 5% of the cases with today's rule and in 60% without age. Before the default changes, the candidate rules are measured.
+- **`server/rescore.js`:** the rules `floor`, `bonus`, `rank` and `exact` beside today's `default` and `off`, read by `parseRecency`. Only the recall probe names a rule; every caller in the server gets the default, whose arithmetic is the same.
+- **`scripts/recall-probe.js --decay <rule>`**, e.g. `floor:0.9`, and **`--part tuning|held-out`**: a rule is chosen on the tuning part, and the held-out part is looked at once, for the chosen rule. Not yet run against the live store.
+- **`tasks/`:** `todo.md` is split into one file per task in `tasks/todo/`, `tasks/done/` and `tasks/backlog/`.
+- **`server/repo-docs.js`:** the daily sync also reads `tasks/todo/*.md` and `tasks/backlog/*.md` of every synced repo (open items only), so these plans can appear in search results.
+
 ## 0.78.4 — 2026-11-23
 
 **Question probes for the recall measurement: the same entries, asked the way a person would ask. No behaviour change.**
