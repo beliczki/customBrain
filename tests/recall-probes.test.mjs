@@ -219,3 +219,15 @@ test('quotesTitle: a question that contains the whole title', async () => {
   assert.equal(quotesTitle('Mit írtam a customBrain legutóbbi riportjában?', 'customBrain — Session-riport'), false);
   assert.equal(quotesTitle('Mi a helyzet a Birddel?', 'Bird'), false, 'a one-word title is a name, not a quote');
 });
+
+test('selectPart: a rule is chosen on the tuning part, the held-out part is looked at once', async () => {
+  const { selectPart } = await import('../server/recall-probes.js');
+  const { probes } = buildProbeSet(corpus(), { seed: 4, size: 30, now: NOW });
+  const tuning = selectPart(probes, 'tuning');
+  const heldOut = selectPart(probes, 'held-out');
+  assert.equal(selectPart(probes, 'all'), probes);
+  assert.ok(tuning.length > 0 && heldOut.length > 0);
+  assert.equal(tuning.length + heldOut.length, probes.length);
+  assert.ok(tuning.every((probe) => !probe.held_out) && heldOut.every((probe) => probe.held_out));
+  assert.throws(() => selectPart(probes, 'half'), /Unknown part/);
+});
