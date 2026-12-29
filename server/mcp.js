@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerAgentTools } from '../agent/register.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -404,65 +403,6 @@ export function createMcpServer({ scopes = null, caller = null } = {}) {
   return server;
 }
 
-// === Streamable HTTP Transport (stateful) ===
-// Not mounted since 0.50.0 — both MCP paths use handleMcpHttpStateless. Kept
-// for one release as the rollback, then removed with httpTransports.
-const httpTransports = new Map();
-
-export async function handleMcpHttp(req, res) {
-  // Set by the auth middleware in server/index.js, which has already validated
-  // the bearer against the named-token store. Absent = the middleware was
-  // bypassed; fail closed rather than serve an unidentified caller.
-  const principal = req.mcpPrincipal;
-  if (!principal) {
-    return res.status(401).json({ error: 'MCP requires an identified named token' });
-  }
-
-  // Check for existing session
-  const sessionId = req.headers['mcp-session-id'];
-
-  if (sessionId && httpTransports.has(sessionId)) {
-    const entry = httpTransports.get(sessionId);
-    // A session is bound to the token that opened it. Without this, any valid
-    // token could attach to another token's session and inherit its tool set —
-    // which would hand a narrowly-scoped token the scopes of a broad one.
-    if (entry.tokenId !== principal.id) {
-      return res.status(403).json({ error: 'Session belongs to a different token' });
-    }
-    await entry.transport.handleRequest(req, res);
-    return;
-  }
-
-  // A session id we don't hold (the process restarted, or it was closed). The
-  // Streamable HTTP spec requires 404 here: that is the client's signal to
-  // re-initialize. Falling through instead handed the request to a fresh,
-  // uninitialized transport, which answers 400 "Server not initialized" — and
-  // clients don't recover from a 400, so every deploy stranded the claude.ai
-  // connector until it was reconnected by hand.
-  if (sessionId) {
-    return res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
-  }
-
-  // New session — stateful: the SDK issues an Mcp-Session-Id on initialize and
-  // routes subsequent tools/call requests back to this same initialized transport.
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: () => randomUUID(),
-    onsessioninitialized: (sid) => {
-      httpTransports.set(sid, { transport, tokenId: principal.id });
-    },
-  });
-
-  const server = createMcpServer({ scopes: principal.scopes || null, caller: principal.name });
-
-  transport.onclose = () => {
-    const sid = transport.sessionId;
-    if (sid) httpTransports.delete(sid);
-  };
-
-  await server.connect(transport);
-  await transport.handleRequest(req, res);
-}
-
 // === Stateless Streamable HTTP (/mcp/http and /mcp/http-stateless) ===
 // A fresh server + transport per request: no Mcp-Session-Id, nothing held in
 // memory, so a deploy restart is invisible to clients and every request is
@@ -473,6 +413,9 @@ export async function handleMcpHttp(req, res) {
 // protocol sessions altogether (SEP-2567/2575); this is the SDK's stateless
 // mode on the current 2025-11-25 protocol, not that spec.
 export async function handleMcpHttpStateless(req, res) {
+  // Set by the auth middleware in server/index.js, which has already validated
+  // the bearer against the named-token store. Absent = the middleware was
+  // bypassed; fail closed rather than serve an unidentified caller.
   const principal = req.mcpPrincipal;
   if (!principal) {
     return res.status(401).json({ error: 'MCP requires an identified named token' });

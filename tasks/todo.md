@@ -347,7 +347,7 @@ Csillapítás nélkül, 60-as listával mind a 150 szonda megvan (Találat@60: 1
 
 # Terv 2026-12-29 — a régi, állapottartó MCP-kapcsolat kódjának törlése
 
-**Állapot:** jóváhagyásra vár. **Kérte:** Robi (2026-12-29). A 0.50.0 nyitott pontját zárja („Következő kiadás: `handleMcpHttp` + `httpTransports` törlése”).
+**Állapot:** kész, a pull request átnézésre vár; Robi jóváhagyta (2026-12-29). **Kérte:** Robi (2026-12-29). A 0.50.0 nyitott pontját zárja („Következő kiadás: `handleMcpHttp` + `httpTransports` törlése”).
 
 **Lelet:** a `handleMcpHttp` nincs bekötve. A `/mcp/http` és a `/mcp/http-stateless` is a `handleMcpHttpStateless`-t hívja; a régit csak a `server/index.js` importja említi, hívás sehol nincs.
 
@@ -356,11 +356,14 @@ Csillapítás nélkül, 60-as listával mind a 150 szonda megvan (Találat@60: 1
 **Jóslat:** a kliensek semmit nem vesznek észre. Ami elvész: a régi kezelőre egy sorral már nem lehet visszaállni, csak reverttel.
 
 ## Szeletek
-- [ ] `server/mcp.js`: a stateful blokk (`httpTransports`, `handleMcpHttp`, 59 sor) és a csak általa használt `randomUUID` import törlése.
-- [ ] `server/index.js`: a `handleMcpHttp` import és a visszaállásról szóló megjegyzés törlése; a middleware megjegyzése a megmaradt kezelőt nevezze meg.
-- [ ] Ellenőrzés: `npm test`, szintaxis, és helyi próba a megmaradt kezelőn (`initialize`, `tools/list`, token nélkül 401).
-- [ ] Verzió: 0.78.4 → 0.78.5 (patch), CHANGELOG-bejegyzés.
-- [ ] Egy pull request. Deploy nem része.
+- [x] `server/mcp.js`: a stateful blokk (`httpTransports`, `handleMcpHttp`, 59 sor) és a csak általa használt `randomUUID` import törlése.
+- [x] `server/index.js`: a `handleMcpHttp` import és a visszaállásról szóló megjegyzés törlése; a middleware megjegyzése a megmaradt kezelőt nevezze meg.
+- [x] Ellenőrzés: `npm test`, szintaxis, és helyi próba a megmaradt kezelőn (`initialize`, `tools/list`, token nélkül 401).
+- [x] Verzió: 0.78.4 → 0.78.6 (patch; a 0.78.5 a keresés-javításé), CHANGELOG-bejegyzés.
+- [x] Egy pull request. Deploy nem része.
+
+## Átnézés
+A régi kezelő és az importjai törölve; a „fail closed” megjegyzés átkerült a megmaradt kezelőhöz. `npm test`: 44-ből 43 jó, 0 hiba, 1 korábbról TODO-nak jelölt. Helyi próba: `initialize` és `tools/list` 200 (28 eszköz), elavult session-id-vel is 200, azonosítás nélkül 401. Szerveren nem futott.
 
 # Terv 2026-11-23 — Node 24 a customBrain alatt (a customBrain oldala)
 
@@ -872,7 +875,7 @@ Mai állapot:
 - [ ] Minden kliensnél **valós `tools/call` az nginx-logban** (nem a modell önbevallása alapján; memória-szabály), mind a 4 kliensre.
 - [x] **0.50.0: a fő végpont is stateless** (Robi döntése: nem várunk a botra, az átállás őt is lefedi). A `/mcp/http` és a `/mcp/http-stateless` ugyanazt a handlert kapja. A stateful `handleMcpHttp` egy kiadáson át bekötetlenül megmarad visszaállásnak.
 - [x] Deploy után (20:24 UTC): Robi lefuttatta a Grok botot → csak `grok-connectors-manager/0.1.0` a `/mcp/http-stateless`-en, valódi `tools/call` (81 KB). `Cursor/1.0.0` 20:05 óta egyik végponton sincs; valószínűleg a bot már a connectoron megy (nem bizonyított). Deploy óta senki nem hívja a `/mcp/http`-t; ha a Cursor-út visszatér, ott jelenik meg.
-- [ ] Következő kiadás: `handleMcpHttp` + `httpTransports` törlése.
+- [x] Következő kiadás: `handleMcpHttp` + `httpTransports` törlése. (0.78.6)
 - [ ] Nem része: SDK-major vagy az új spec bevezetése. Az csak akkor jön, ha az SDK kiadja.
 
 ## Verzió
