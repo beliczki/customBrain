@@ -1,5 +1,6 @@
 # Terv 2026-11-23 — Node 24 a customBrain alatt (a customBrain oldala)
 
+**Lezárva 2026-12-29:** a 2. és a 3. szelet eredménye a `node-24-closeout.md`-ben van. Az alábbi állapot a 2026-11-23-i.
 **Állapot:** a felmérés kész, az igények átadva az MM6 státusz-sessionnek. A repó-oldali lépések Robi jóváhagyására várnak. Semmi nincs telepítve, pm2-höz és crontabhoz nem nyúltam, deploy nem volt.
 **Kérte:** a Head of Dev session (2026-11-23, két üzenetben), a Head of Security aznapi, csak olvasó szondája alapján. Ezek másik session jelzései, nem Robi go-ja. A boxon futtatott két olvasó parancsot Robi hagyta jóvá ebben a sessionben.
 **Hatókör:** a Head of Dev második üzenete szerint Robi úgy döntött, hogy a Node cseréjét az app-sessionök hajtják végre, és a Box B-n a messagingmatrix6 státusz-session kapta a feladatot, egy közös lépésben az öt appra. Ezt a döntést nem én olvastam, a Head of Dev közölte. A terv ezért a customBrain oldalára szűkül: mit igényel az app, mit kell a csere után ellenőrizni rajta, és mi változzon a repóban. A Box B tervezett újraindítása előtt innen nem ment deploy és pm2-lépés. A Head of Dev 2026-11-23-i harmadik üzenete szerint az újraindítás megtörtént (11:21 UTC), ezért ez a kérés megszűnt; a boxon továbbra is minden csak Robi go-jára változik.
@@ -86,8 +87,8 @@ Innen, a brain MCP-n át (ez a session, szerverbelépés nélkül):
 
 - [x] **0. Csak olvasó felmérés a boxon** (2026-11-23, Robi jóváhagyásával, két parancs).
 - [x] **1. Átadás az MM6 státusz-sessionnek** (2026-11-23): igények, mérések, ellenőrzőlista. A gép szintű részletek a közös jegyzetmappában vannak: `custombrain-node24-igenyek-2026-11-23.md`. **Az MM6 session visszaigazolta (2026-11-23):** az igények bekerültek a közös tervébe. Eszerint a customBrain a helyben cserélt rendszer-Node-dal megy át, a cron-sorokhoz nem nyúlnak, a kanári opcionális (Robi dönt), a customBrain mappájában nem fut `npm install`, a pm2 frissítése után jön a pid-ellenőrzés és az ellenőrzőlista, és a csere után szólnak. Egyik lépés sem indult el: mind Robi go-jára vár, a Box B újraindítása után.
-- [ ] **2. A csere után az MCP-oldali ellenőrzés** (6–9. pont), és az eredmény rögzítése ide.
-- [ ] **3. Lezárás a repóban, Robi go-jával:** `"engines": { "node": ">=24" }` a három `package.json`-ba; a `DEPLOYMENT.md` crontab-mintája, ha a sorok változtak; az `AGENTS.md` Deploy szakaszába a Node-ellenőrzés; CHANGELOG; javasolt verzió: patch. A `Dockerfile` és a lockfile a lenti döntések szerint.
+- [x] **2. A csere után az MCP-oldali ellenőrzés** (6–9. pont), és az eredmény rögzítése ide.
+- [x] **3. Lezárás a repóban, Robi go-jával:** `"engines": { "node": ">=24" }` a három `package.json`-ba; a `DEPLOYMENT.md` crontab-mintája, ha a sorok változtak; az `AGENTS.md` Deploy szakaszába a Node-ellenőrzés; CHANGELOG; javasolt verzió: patch. A `Dockerfile` és a lockfile a lenti döntések szerint.
 
 ## A `Dockerfile` sorsa
 
