@@ -34,7 +34,7 @@ The one unavoidable duplicate is `extension/manifest.json` — Chrome requires a
 
 Log every bump in `CHANGELOG.md`. `0.x.y` = pre-1.0, breaking changes allowed on minor bumps.
 
-**After finishing any shipped work — a completed plan, a patch, a new cron/route/MCP tool, a dependency upgrade — remind the user to bump the version before wrapping up.** Don't bump silently. Surface a suggestion in the form:
+On an approved release, apply Robi's requested bump or the patch/minor rules below. Report the reason. On handoff, suggest the bump.
 
 > Suggested bump: `0.78.0` → `0.78.1` (patch). Reason: <one sentence>.
 
@@ -43,7 +43,7 @@ Heuristic for the suggestion (at `0.x.y`):
 - **minor** (`0.78.0` → `0.79.0`): new feature or capture path, new MCP tool, new HTTP route, new Qdrant payload field, payload migration, or any user-visible behaviour change. Breaking changes are allowed on minor bumps while pre-1.0.
 - **major** (`0.x.y` → `1.0.0`): reserved for graduating to "stable daily use" — user decides, never auto-suggest.
 
-If the finished work is ambiguous (touches multiple categories), propose the higher bump and explain both options in one line — let the user decide.
+When patch and minor both apply, use minor. The major decision stays with Robi.
 
 ## Commands
 
@@ -194,7 +194,7 @@ Production is `brain.beliczki.hu`. Which box that is, how to reach it, and where
 pm2 runs the server behind nginx on port 3000. Docker runs only Qdrant. What is done once on a new server (auto-intake setup, crontab) is in `DEPLOYMENT.md`.
 
 ### Rules
-- Every ssh command needs Robi's approval, one action at a time. Production reads and writes are never blanket-authorized.
+- Robi's direct “mehet a deploy” covers the reviewed release on this target. The release owner runs its documented SSH and root commands, verification and code rollback without per-command approval. This grants no general access to production data. Outside the release, each SSH action still requires approval.
 - Start with the least invasive read, and confirm the state before you change anything.
 - Touch only the `custombrain` pm2 process. Never `pm2 stop all` or `pm2 restart all`: other projects' apps run under the same pm2.
 
