@@ -345,6 +345,23 @@ Csillapítás nélkül, 60-as listával mind a 150 szonda megvan (Találat@60: 1
 
 ---
 
+# Terv 2026-12-29 — a régi, állapottartó MCP-kapcsolat kódjának törlése
+
+**Állapot:** jóváhagyásra vár. **Kérte:** Robi (2026-12-29). A 0.50.0 nyitott pontját zárja („Következő kiadás: `handleMcpHttp` + `httpTransports` törlése”).
+
+**Lelet:** a `handleMcpHttp` nincs bekötve. A `/mcp/http` és a `/mcp/http-stateless` is a `handleMcpHttpStateless`-t hívja; a régit csak a `server/index.js` importja említi, hívás sehol nincs.
+
+**Érint:** `server/mcp.js`, `server/index.js`; kiadáskor `package.json` és `CHANGELOG.md`. Ajtó: kétirányú (git revert). Adat, útvonal, auth és eszközlista nem változik.
+
+**Jóslat:** a kliensek semmit nem vesznek észre. Ami elvész: a régi kezelőre egy sorral már nem lehet visszaállni, csak reverttel.
+
+## Szeletek
+- [ ] `server/mcp.js`: a stateful blokk (`httpTransports`, `handleMcpHttp`, 59 sor) és a csak általa használt `randomUUID` import törlése.
+- [ ] `server/index.js`: a `handleMcpHttp` import és a visszaállásról szóló megjegyzés törlése; a middleware megjegyzése a megmaradt kezelőt nevezze meg.
+- [ ] Ellenőrzés: `npm test`, szintaxis, és helyi próba a megmaradt kezelőn (`initialize`, `tools/list`, token nélkül 401).
+- [ ] Verzió: 0.78.4 → 0.78.5 (patch), CHANGELOG-bejegyzés.
+- [ ] Egy pull request. Deploy nem része.
+
 # Terv 2026-11-23 — Node 24 a customBrain alatt (a customBrain oldala)
 
 **Állapot:** a felmérés kész, az igények átadva az MM6 státusz-sessionnek. A repó-oldali lépések Robi jóváhagyására várnak. Semmi nincs telepítve, pm2-höz és crontabhoz nem nyúltam, deploy nem volt.
