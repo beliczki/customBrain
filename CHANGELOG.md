@@ -2,6 +2,14 @@
 
 Semantic versioning (`major.minor.patch`). One version for all of customBrain: the root `package.json`, plus `extension/manifest.json` because Chrome requires its own. Since 0.39.1 `server/package.json` and `client/package.json` carry no `version` field.
 
+## 0.79.0 — 2027-01-02
+
+**A session report is a kind of document, not a topic.**
+
+- **Why:** session reports start with "Session-riport: <repo> — <date>", and the metadata extraction turned that line into a topic on 298 of 721 reports. `session-riport` was the largest topic and linked unrelated entries in the graph.
+- **`server/session-report.js`:** a text whose first line names a session report gets `type: session-report`, and topics naming one are dropped. The code decides, not the model. Capture, refresh, the background chunking and `update_thought` all apply it. `quick_lookup` with `type: session-report` lists the reports.
+- **`scripts/migrate-session-reports.js`:** the same rule for the stored entries, plus the project of 16 BEX reports (Nexus) and 2 confAi2 reports (ConfAI). Dry run by default; `--apply` records the old values of each entry under `state/` right before it writes it, `--undo <file>` takes those back.
+
 ## 0.78.7 — 2026-12-29
 
 **The repo states the Node version it needs, and the lockfiles are in git. No behaviour change beyond one new field.**

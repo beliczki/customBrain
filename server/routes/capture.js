@@ -6,6 +6,7 @@ import { upsertPoint, searchVector, updatePayload, findBySourceId, getById, dele
 import { getVaultContext } from '../drive-context.js';
 import { computeEffectiveDate } from '../effective-date.js';
 import { reprocessToArtifacts, buildChunkPoints } from '../chunking.js';
+import { markSessionReport } from '../session-report.js';
 
 const router = Router();
 
@@ -69,7 +70,7 @@ export async function captureThought(text, { conflictThreshold = 0.97, source = 
     }),
     extractMetadata(text, vaultCtx).then((m) => {
       timings.metadata = Date.now() - t;
-      return m;
+      return { ...m, metadata: markSessionReport(m.metadata, text) };
     }),
   ]);
   const sparseVector = sparseEncodeDoc(text);
@@ -156,18 +157,19 @@ export async function enrichWithChunks(id) {
 
   const vaultCtx = await getVaultContext();
   const art = await reprocessToArtifacts(original, vaultCtx);
+  const metadata = markSessionReport(art.metadata, original);
 
   const now = new Date().toISOString();
   const { id: _omitId, ...prev } = existing;
   const payload = {
     ...prev,
     text: `${art.summary}\n\n---\n\n${original}`,
-    title: art.metadata.title || existing.title || '',
-    people: art.metadata.people || [],
-    projects: art.metadata.projects || [],
-    topics: art.metadata.topics || [],
-    type: art.metadata.type || existing.type || 'note',
-    action_items: art.metadata.action_items || [],
+    title: metadata.title || existing.title || '',
+    people: metadata.people || [],
+    projects: metadata.projects || [],
+    topics: metadata.topics || [],
+    type: metadata.type || existing.type || 'note',
+    action_items: metadata.action_items || [],
     has_v2_summary: true,
     pipeline_version: 'v2',
     content_chunking: 'sections-v1', // content chunks cut from the original (0.46.0); rechunk-content.js skips these
@@ -214,10 +216,14 @@ export async function refreshCapture(id, newText, { extraPayload = {} } = {}) {
   if (!existing) throw new Error(`Thought ${id} not found`);
 
   const vaultCtx = await getVaultContext();
-  const [vector, { metadata }] = await Promise.all([
+  const [vector, { metadata: extracted }] = await Promise.all([
     embedText(newText, 'RETRIEVAL_DOCUMENT'),
     extractMetadata(newText, vaultCtx),
   ]);
+  // The stored summary flags describe the new text only when it is the old one
+  // wrapped in a summary (setThoughtTextWithSummary); Gmail sends raw text.
+  const stored = extraPayload.has_auto_summary ? { ...existing, ...extraPayload } : { type: existing.type };
+  const metadata = markSessionReport(extracted, newText, stored);
   const sparseVector = sparseEncodeDoc(newText);
 
   const payload = {

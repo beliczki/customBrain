@@ -1,3 +1,6 @@
+// DO NOT RUN: superseded by enrichWithChunks (cron). It would write the old type
+// and topics back on session reports (server/session-report.js).
+//
 // Reprocess prototype: re-Haiku (Sonnet 4.6) + multi-vector chunking + in-place upsert.
 // Targets the N most recent thoughts. NO BACKUP — destructive in-place.
 // Usage: node scripts/reprocess-v2-prototype.js [count]   (default count=20)

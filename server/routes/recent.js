@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { scrollRecent, deletePoint, getById, updatePayload, getWithVectors, getChunksWithVectors } from '../qdrant.js';
+import { markSessionReport } from '../session-report.js';
 
 const router = Router();
 
@@ -156,6 +157,7 @@ export async function updateThought(id, delta) {
   }
   const existing = await getById(id);
   if (!existing) throw new Error(`Thought ${id} not found`);
-  await updatePayload(id, delta);
-  return { ...existing, ...delta };
+  const patch = delta.topics ? { ...delta, topics: markSessionReport({ topics: delta.topics }, existing.text, existing).topics } : delta;
+  await updatePayload(id, patch);
+  return { ...existing, ...patch };
 }
