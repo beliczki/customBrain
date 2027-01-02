@@ -220,7 +220,7 @@ export async function refreshCapture(id, newText, { extraPayload = {} } = {}) {
     embedText(newText, 'RETRIEVAL_DOCUMENT'),
     extractMetadata(newText, vaultCtx),
   ]);
-  const metadata = markSessionReport(extracted, newText, extraPayload);
+  const metadata = markSessionReport(extracted, newText, { ...existing, ...extraPayload });
   const sparseVector = sparseEncodeDoc(newText);
 
   const payload = {

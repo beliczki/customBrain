@@ -3,26 +3,29 @@
 // on every text. The 18 BEX and confAi2 reports below also get their project
 // (Robi, 2027-01-02); general reports without a project stay without one.
 //
-// Dry run by default: prints the counts and writes nothing. --apply first saves
-// the old and new type/topics/projects of every entry to
-// state/session-reports-<time>.json, then writes. --undo <file> writes the old
-// values back. Both skip an entry that changed in the meantime and print its id.
-// `updated_at` stays, so reviewed entries don't return as commitment candidates.
-// No model call; text, title, dates and vectors are not touched.
+// Dry run by default: prints the counts and writes nothing. --apply re-reads each
+// entry, appends its old and new values to state/session-reports-<time>.jsonl,
+// then writes only the changed fields. So the file holds exactly the entries that
+// were touched, also after an interrupted run. --undo <file> takes them back.
+// Both skip an entry that was edited in the meantime and print its id. Run it
+// with the server stopped and no cron running: the re-read and the write are two
+// calls. `updated_at` stays, so reviewed entries don't return as commitment
+// candidates. No model call; text, title, dates and vectors are not touched.
 //
 // Usage: node scripts/migrate-session-reports.js [--apply | --undo <file>]
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { applySettingsToEnv } from '../server/config.js';
-import { getById, payloadFieldRows, updatePayload } from '../server/qdrant.js';
-import { planChange, planUndo } from '../server/session-report.js';
+import { changedFields, planChange, planUndo } from '../server/session-report.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 dotenv.config({ path: join(ROOT, '.env') });
 applySettingsToEnv();
+// Imported after the settings: the Qdrant client reads QDRANT_URL when it loads.
+const { getById, payloadFieldRows, updatePayload } = await import('../server/qdrant.js');
 
 const PROJECT_FIXES = {
   Nexus: [ // first line says "bex"; 15 had no project, 45788f25 had customBrain
@@ -37,19 +40,22 @@ const PROJECT_FIXES = {
   ],
   ConfAI: ['ceab0ed5-9148-4925-b1e2-fbc6d8798ad9', '65244e24-765d-4e9d-be11-6f2765de2ebf'],
 };
-const projectsFor = new Map(Object.entries(PROJECT_FIXES).flatMap(([name, ids]) => ids.map((id) => [id, [name]])));
+const WRONG_PROJECT = new Map([['45788f25-4d31-4292-8171-58a0b1cfea69', ['customBrain']]]);
+const fixFor = new Map(Object.entries(PROJECT_FIXES)
+  .flatMap(([name, ids]) => ids.map((id) => [id, { from: WRONG_PROJECT.get(id) || [], to: [name] }])));
 
-// Writes one field set per entry, re-reading it right before the write.
-async function writeAll(changes, valuesFor) {
+// `plan(stored, entry)` gives the change to make on the entry as it is now, or null.
+async function writeAll(entries, plan, beforeWrite = () => {}) {
   const skipped = [];
-  for (const c of changes) {
-    const now = await getById(c.id);
-    const values = now && valuesFor(now, c);
-    if (values) await updatePayload(c.id, values);
-    else skipped.push(c.id);
+  for (const e of entries) {
+    const stored = await getById(e.id);
+    const change = stored && plan(stored, e);
+    if (!change) { skipped.push(e.id); continue; }
+    beforeWrite(e.id, change);
+    await updatePayload(e.id, changedFields(change.before, change.after));
   }
-  console.log(`Written ${changes.length - skipped.length}/${changes.length}`);
-  if (skipped.length) console.log(`Skipped, changed or deleted in the meantime: ${skipped.join(', ')}`);
+  console.log(`Written ${entries.length - skipped.length}/${entries.length}`);
+  if (skipped.length) console.log(`Skipped, edited or deleted in the meantime: ${skipped.join(', ')}`);
 }
 
 const [mode, file] = process.argv.slice(2);
@@ -58,15 +64,17 @@ if (mode && mode !== '--apply' && !(mode === '--undo' && file)) {
 }
 
 if (mode === '--undo') {
-  await writeAll(JSON.parse(readFileSync(file, 'utf8')), planUndo);
+  await writeAll(readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)), planUndo);
   process.exit(0);
 }
 
-const rows = await payloadFieldRows(['text', 'type', 'topics', 'projects', 'title', 'status', 'has_v2_summary', 'has_auto_summary']);
+const FIELDS = ['text', 'type', 'topics', 'projects', 'title', 'status', 'has_v2_summary', 'has_auto_summary'];
+const rows = await payloadFieldRows(FIELDS);
 const changes = [];
-for (const [id, [text, type, topics, projects, title, status, has_v2_summary, has_auto_summary]] of rows) {
-  const change = planChange({ text, type, topics, projects, has_v2_summary, has_auto_summary }, projectsFor.get(id));
-  if (change) changes.push({ id, title, status, ...change });
+for (const [id, values] of rows) {
+  const payload = Object.fromEntries(FIELDS.map((f, i) => [f, values[i]]));
+  const change = planChange(payload, fixFor.get(id));
+  if (change) changes.push({ id, title: payload.title, status: payload.status, ...change });
 }
 
 const differs = (field) => changes.filter((c) => !isDeepStrictEqual(c.before[field], c.after[field]));
@@ -81,7 +89,13 @@ for (const c of differs('projects')) console.log(`  project [${c.before.projects
 
 if (mode !== '--apply') process.exit(0);
 
-const snapshot = join(ROOT, 'state', `session-reports-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-writeFileSync(snapshot, JSON.stringify(changes, null, 2), { flag: 'wx' });
-console.log(`Snapshot: ${snapshot}`);
-await writeAll(changes, (now, c) => (isDeepStrictEqual(planChange(now, projectsFor.get(c.id)), { before: c.before, after: c.after }) ? c.after : null));
+const log = join(ROOT, 'state', `session-reports-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
+console.log(`Undo file: ${log}`);
+await writeAll(
+  changes,
+  (stored, planned) => {
+    const change = planChange(stored, fixFor.get(stored.id));
+    return isDeepStrictEqual(change, { before: planned.before, after: planned.after }) ? change : null;
+  },
+  (id, change) => appendFileSync(log, `${JSON.stringify({ id, ...change })}\n`),
+);

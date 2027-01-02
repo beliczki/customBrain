@@ -7,8 +7,8 @@ Semantic versioning (`major.minor.patch`). One version for all of customBrain: t
 **A session report is a kind of document, not a topic.**
 
 - **Why:** session reports start with "Session-riport: <repo> — <date>", and the metadata extraction turned that line into a topic on 298 of 721 reports. `session-riport` was the largest topic and linked unrelated entries in the graph.
-- **`server/session-report.js`:** a text whose first line names a session report gets `type: session-report`, and topics naming one are dropped. The code decides, not the model. Capture, refresh and the background chunking all apply it. `quick_lookup` with `type: session-report` lists the reports.
-- **`scripts/migrate-session-reports.js`:** the same rule for the stored entries, plus the project of 16 BEX reports (Nexus) and 2 confAi2 reports (ConfAI). Dry run by default; `--apply` saves the old values under `state/` first, `--undo <file>` writes them back.
+- **`server/session-report.js`:** a text whose first line names a session report gets `type: session-report`, and topics naming one are dropped. The code decides, not the model. Capture, refresh, the background chunking and `update_thought` all apply it. `quick_lookup` with `type: session-report` lists the reports.
+- **`scripts/migrate-session-reports.js`:** the same rule for the stored entries, plus the project of 16 BEX reports (Nexus) and 2 confAi2 reports (ConfAI). Dry run by default; `--apply` records the old values of each entry under `state/` right before it writes it, `--undo <file>` takes those back.
 
 ## 0.78.7 — 2026-12-29
 
