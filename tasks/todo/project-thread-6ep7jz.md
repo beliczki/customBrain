@@ -1,13 +1,13 @@
 # Témaváltozatok összevonása, és az „MCP” keresés javítása
 
-Állapot: a keresési hiba kódja kész, deployra vár. Az összevonás **terv, Robi jóváhagyására vár**.
+Állapot: Robi 2027-01-02-án jóváhagyta („mehet minden”): a keresés javításának deployját, a hat álnév kivételét és az összevonás tervét. A régi bejegyzések átírása előtt külön meg kell kérdezni.
 Mérések: csak olvasás, a vault-export 1714 bejegyzésén, 2027-01-02.
 
 ## 1. Az „MCP” keresés hibája
 - **Ok:** a `Topics/AI agents.md` álnevei közt szerepel az `MCP` és a `Claude Code`. A `quick_lookup` az álnevet lecserélte a fő névre, és csak arra keresett. Ezért az „mcp”, a „claude code” és az „AI agents” kérdés ugyanazt a 37 bejegyzést adta. Az „MCP server” nem álnév, ezért működött.
 - **Kimaradt:** 100 bejegyzésnek van MCP-t tartalmazó témája, 32-nek Claude Code-ot tartalmazó.
 - **Kód (kész):** a témaszűrő a beírt szóra ÉS a fő névre is keres (`topicMatcher`, `server/names.js`). Más álnévnél is hibázott, például a „second brain” kérdésnél.
-- **Az álnévlista javítása (Robi dönt):** az álnév ugyanannak a dolognak a másik neve, nem a szűkebb témája. Kikerülne: `MCP`, `Claude Code`, `second brain`, `médiamix`, `kampányindítás`, `AI offsite`. Ezután az „mcp” pontosan a 100 bejegyzést adja; addig 136-ot, az AI agents témájúakkal együtt.
+- **Az álnévlista javítása (kész, 2027-01-02):** az álnév ugyanannak a dolognak a másik neve, nem a szűkebb témája. Kikerült: `MCP`, `Claude Code`, `second brain`, `médiamix`, `kampányindítás`, `AI offsite`. Ezután az „mcp” pontosan a 100 bejegyzést adja; addig 136-ot, az AI agents témájúakkal együtt.
 
 ## 2. Miért lesz egy témának több írásmódja
 Mentéskor semmi nem nézi meg, hogy a téma más írásmóddal létezik-e már. A háttérben futó darabolás (`server/reprocess-v2.js`) ráadásul újraírja a témákat, és az álnévlistát sem alkalmazza rájuk, csak az emberekre és a projektekre.
@@ -33,11 +33,11 @@ Kihagyott olcsóbb út: csak a szkript, éjszakánként futtatva. Kevesebb kód,
 ## 6. Sorrend
 A session-riport szál (`claude/project-thread-75tnhk`) után, mert ugyanahhoz a mezőhöz nyúl.
 - [x] A keresés javítása, előbb a teszttel
-- [ ] Robi: deploy a keresés javítására
-- [ ] Robi: a tervre igen, és a hat álnév kivétele
+- [x] Robi: igen a deployra, a tervre és a hat álnév kivételére
+- [ ] A keresés javításának deployja, a 0.79.0-val együtt, a session-riport szálból
 - [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
 - [ ] A session-riport kiadása és adatjavítása kész
-- [ ] Az álnevek kivétele, még az új kód előtt: a darabolás különben a túl tág álneveket is elkezdené alkalmazni
+- [x] Az álnevek kivétele, még az új kód előtt: a darabolás különben a túl tág álneveket is elkezdené alkalmazni
 - [ ] Tesztek, kód, friss szem a diffen
 - [ ] Robi külön „mehet”-je a deployra és az adatjavításra
 - [ ] Friss mentés, próbafuttatás a szerveren, `--apply`, második próbafuttatás: 0 változtatandó
