@@ -34,6 +34,10 @@ test('another spelling finds the kept one', () => {
   assert.equal(matches('hintmap', ['dinamikus HINT-map']), true);
   assert.equal(matches('staging-deploy', ['staging deploy']), true);
   assert.equal(matches('c++ (a/b', ['C++ (A-B) teszt']), true);
+  assert.equal(matches('v1-2', ['kiadás v1-2']), true);
+  assert.equal(matches('v12', ['v1.2']), false);
+  assert.equal(matches('phase-12', ['Phase 12']), true);
+  assert.equal(matches('phase 12', ['Phase 1 2']), false);
   assert.equal(matches('cpi', ['MCP integráció']), false);
 });
 

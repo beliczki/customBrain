@@ -75,8 +75,10 @@ export function canonicalTopics(topics, names) {
 export function topicMatcher(query, names) {
   const norm = (s) => stripAccents(String(s)).toLowerCase();
   const needles = [query, ...canonicalTopics([query], names)].map(norm);
-  const chars = [...topicKey(query)].map((c) => c.replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&'));
-  const loose = new RegExp(`(?<![\\p{L}\\p{N}])${chars.join('[\\s\\-–—_./]*')}`, 'u');
+  const literal = (c) => (/[\p{L}\p{N}]/u.test(c) ? c : `\\u{${c.codePointAt(0).toString(16)}}`);
+  const number = (c) => /[\d\s\-–—_./]/.test(c); // no free separator inside "v1.2"
+  const pattern = [...topicKey(query)].map((c, k, all) => (k && !(number(c) && number(all[k - 1])) ? '[\\s\\-–—_./]*' : '') + literal(c));
+  const loose = new RegExp(`(?<![\\p{L}\\p{N}])${pattern.join('')}`, 'u');
   return (topics) => (topics || []).some((t) => needles.some((n) => norm(t).includes(n)) || loose.test(norm(t)));
 }
 

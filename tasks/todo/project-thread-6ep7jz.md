@@ -39,7 +39,7 @@ A session-riport szál (`claude/project-thread-75tnhk`) után, mert ugyanahhoz a
 - [x] A session-riport kiadása és adatjavítása kész
 - [x] Az álnevek kivétele, még az új kód előtt: a darabolás különben a túl tág álneveket is elkezdené alkalmazni
 - [x] Tesztek és kód; próba a vault-export másolatán: 411 bejegyzés változik, a visszavonás az eredetit adja vissza
-- [ ] Friss szem a diffen
+- [x] Friss szem a diffen
 - [ ] Robi külön „mehet”-je a deployra és az adatjavításra
 - [ ] Friss mentés és visszaállítási próba, álljon a szerver és minden cron, aztán próbafuttatás és a lista átnézése az archiváltakkal együtt, `--apply <kód>` (a kód a próbafuttatás listájáé, eltérésnél nem ír), második próbafuttatás: 0 változtatandó
 - [ ] Ellenőrzés: egy próbabejegyzés „hintmap” témával `HINT-map` néven kerül be
@@ -49,4 +49,5 @@ Javasolt verzió: a keresés javítása patch, az összevonás minor.
 ## Az átnézés
 - **Codex, első kör: Stop.** Átvéve: a számok közti összetett elválasztó („v1 - 2”); ütköző álnevek jelzése; hiányos `Topics/` olvasásnál a szkript megáll; a visszavonás félbeszakadt futás után is működik; a kereső a régi írásmódról is megtalálja a megmaradót; a kézi javítás is a szabályt követi.
 - **Codex, második kör: Stop, három hibával.** Mind átvéve: két lap azonos álneve is ütközésnek számít; az írás csak a próbafuttatás listáját fogadja el; a kereső a témán belüli más írásmódot is megtalálja.
+- **Codex, harmadik kör: OK with changes.** Átvéve: a kereső a számokat tartalmazó kérdéseknél is jól működik.
 - **Kimaradt:** a `consolidate-people.js` egyszeri, régi szkript. Az ötperces gyorsítótáron belül egy teljesen új téma két írásmóddal is bekerülhet; a szkript újrafuttatása ezt is javítja.
