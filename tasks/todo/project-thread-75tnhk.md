@@ -28,7 +28,7 @@
 - [x] Robi jóváhagyja a tervet
 - [x] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
 - [x] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
-- [ ] Pull request, friss szem a diffen
+- [x] Pull request, friss szem a diffen
 - [ ] Robi külön „mehet a deploy”-a a kiadásra és a régi adatok javítására
 - [ ] A `BEX` álnév a Nexus projektlapra, friss Qdrant-mentés és visszaállítási próba
 - [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply` álló szerverrel, a Gmail- és a daraboló cron szüneteltetésével, végül egy második próbafuttatás: 0 változtatandó
@@ -52,5 +52,6 @@ Javasolt verzió: 0.78.7 → 0.79.0 (minor). Ok: új típus és látható viselk
 ## A diff átnézése
 - **Codex, 1. kör: Stop.** Javítva: a visszavonás csak a ténylegesen megírt bejegyzéseket érinti; csak a változó mezőket írjuk; a projektjavítás csak a várt régi értéknél él; a Qdrant-kliens a beállítások után töltődik be; a felismerés a tárolt összefoglalók nélküli eredeti első sorát nézi; hiányzó mezőnél a futás írás előtt leáll.
 - **Codex, 2. kör: Stop.** Javítva: a visszavonás csak visszaigazolt írást vesz vissza; az összefoglaló elé emelt címsor is számít; frissítésnél a régi jelzők nem vonatkoznak a nyers szövegre; a váratlan projektértékeket a próbafuttatás kiírja.
+- **Codex, 3. kör: OK with changes.** Egy észrevétel maradt, szándékosan nem javítva: kézi összefoglaláskor a rendszer eddig is elhagyja a `has_v2_summary` jelzőt, ezért egy közönséges jegyzet a második összefoglalásnál tévesen riport lehet, ha a belső, gépi összefoglalója „Session-riport” szóval kezdődik. Ritka, kézzel javítható, a jelző megtartása viszont a darabolást és más szkripteket is érintene.
 - **Marad:** egy riport (`nexus-bex-repo-státusz`) címsorral kezdődik, ezért `note` marad; session-riport téma nincs rajta. Így az exportban 720 bejegyzés változik, nem 721.
 - **Marad:** az újraolvasás és az írás két hívás, ezért a szkript álló szerverrel, cronok között fut.
