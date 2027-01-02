@@ -20,6 +20,12 @@ test('a stored text is judged by its original, not by the summaries in front', (
   assert.equal(isSessionReport(`Kiment.\n\n---\n\n${note}\n\n---\n\n${REPORT}`, { has_v2_summary: true }), false);
 });
 
+test('a title moved above the summary still counts as the first line', () => {
+  const stored = { has_auto_summary: true };
+  assert.equal(isSessionReport('# Session-riport: bex\n\n## Summary\nRövid.\n\n---\n\nDöntések: …', stored), true);
+  assert.equal(isSessionReport('# Jegyzet\n\n## Summary\nRövid.\n\n---\n\nSession-riport: bex', stored), false);
+});
+
 test('an entry marked as a report stays one, whatever its text looks like', () => {
   assert.equal(isSessionReport('## Summary\nRövid.', { type: 'session-report' }), true);
 });

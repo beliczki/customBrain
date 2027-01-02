@@ -5,8 +5,9 @@
 //
 // Dry run by default: prints the counts and writes nothing. --apply re-reads each
 // entry, appends its old and new values to state/session-reports-<time>.jsonl,
-// then writes only the changed fields. So the file holds exactly the entries that
-// were touched, also after an interrupted run. --undo <file> takes them back.
+// writes only the changed fields, and appends that the write succeeded. --undo
+// <file> takes the confirmed writes back and lists the unconfirmed ones (at most
+// the last entry of an interrupted run) to check by hand.
 // Both skip an entry that was edited in the meantime and print its id. Run it
 // with the server stopped and no cron running: the re-read and the write are two
 // calls. `updated_at` stays, so reviewed entries don't return as commitment
@@ -45,14 +46,15 @@ const fixFor = new Map(Object.entries(PROJECT_FIXES)
   .flatMap(([name, ids]) => ids.map((id) => [id, { from: WRONG_PROJECT.get(id) || [], to: [name] }])));
 
 // `plan(stored, entry)` gives the change to make on the entry as it is now, or null.
-async function writeAll(entries, plan, beforeWrite = () => {}) {
+async function writeAll(entries, plan, log = () => {}) {
   const skipped = [];
   for (const e of entries) {
     const stored = await getById(e.id);
     const change = stored && plan(stored, e);
     if (!change) { skipped.push(e.id); continue; }
-    beforeWrite(e.id, change);
+    log({ id: e.id, ...change });
     await updatePayload(e.id, changedFields(change.before, change.after));
+    log({ id: e.id, written: true });
   }
   console.log(`Written ${entries.length - skipped.length}/${entries.length}`);
   if (skipped.length) console.log(`Skipped, edited or deleted in the meantime: ${skipped.join(', ')}`);
@@ -64,7 +66,12 @@ if (mode && mode !== '--apply' && !(mode === '--undo' && file)) {
 }
 
 if (mode === '--undo') {
-  await writeAll(readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)), planUndo);
+  const lines = readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const written = new Set(lines.filter((l) => l.written).map((l) => l.id));
+  const entries = lines.filter((l) => l.before);
+  const unconfirmed = entries.filter((e) => !written.has(e.id));
+  if (unconfirmed.length) console.log(`Not confirmed as written, check by hand: ${unconfirmed.map((e) => e.id).join(', ')}`);
+  await writeAll(entries.filter((e) => written.has(e.id)), planUndo);
   process.exit(0);
 }
 
@@ -73,14 +80,23 @@ const rows = await payloadFieldRows(FIELDS);
 const changes = [];
 for (const [id, values] of rows) {
   const payload = Object.fromEntries(FIELDS.map((f, i) => [f, values[i]]));
-  const change = planChange(payload, fixFor.get(id));
+  const fix = fixFor.get(id);
+  if (fix && ![fix.from, fix.to].some((p) => isDeepStrictEqual(p, payload.projects))) {
+    console.log(`project left as it is, edited since the plan: [${(payload.projects || []).join(', ')}]  ${id}`);
+  }
+  const change = planChange(payload, fix);
   if (change) changes.push({ id, title: payload.title, status: payload.status, ...change });
 }
+
+const found = new Set(rows.map(([id]) => id));
+const missing = [...fixFor.keys()].filter((id) => !found.has(id));
+if (missing.length) console.log(`listed for a project fix but not in the store: ${missing.join(', ')}`);
 
 const differs = (field) => changes.filter((c) => !isDeepStrictEqual(c.before[field], c.after[field]));
 console.log(`session reports: ${rows.length} entries scanned, ${changes.length} to change${mode ? '' : ' (dry run)'}`);
 console.log(`  archived among them: ${changes.filter((c) => c.status === 'archived').length}`);
 console.log(`  type ${differs('type').length}, topics ${differs('topics').length}, projects ${differs('projects').length}`);
+for (const c of changes) if (c.before.type !== 'note') console.log(`  type was ${c.before.type}: ${c.title}`);
 console.log(`  left without a topic: ${changes.filter((c) => !c.after.topics.length).length}`);
 const dropped = new Map();
 for (const c of changes) for (const t of c.before.topics) if (!c.after.topics.includes(t)) dropped.set(t, (dropped.get(t) || 0) + 1);
@@ -89,13 +105,13 @@ for (const c of differs('projects')) console.log(`  project [${c.before.projects
 
 if (mode !== '--apply') process.exit(0);
 
-const log = join(ROOT, 'state', `session-reports-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
-console.log(`Undo file: ${log}`);
+const undoFile = join(ROOT, 'state', `session-reports-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
+console.log(`Undo file: ${undoFile}`);
 await writeAll(
   changes,
   (stored, planned) => {
     const change = planChange(stored, fixFor.get(stored.id));
     return isDeepStrictEqual(change, { before: planned.before, after: planned.after }) ? change : null;
   },
-  (id, change) => appendFileSync(log, `${JSON.stringify({ id, ...change })}\n`),
+  (line) => appendFileSync(undoFile, `${JSON.stringify(line)}\n`, { mode: 0o600 }),
 );

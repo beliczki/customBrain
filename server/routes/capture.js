@@ -220,7 +220,10 @@ export async function refreshCapture(id, newText, { extraPayload = {} } = {}) {
     embedText(newText, 'RETRIEVAL_DOCUMENT'),
     extractMetadata(newText, vaultCtx),
   ]);
-  const metadata = markSessionReport(extracted, newText, { ...existing, ...extraPayload });
+  // The stored summary flags describe the new text only when it is the old one
+  // wrapped in a summary (setThoughtTextWithSummary); Gmail sends raw text.
+  const stored = extraPayload.has_auto_summary ? { ...existing, ...extraPayload } : { type: existing.type };
+  const metadata = markSessionReport(extracted, newText, stored);
   const sparseVector = sparseEncodeDoc(newText);
 
   const payload = {

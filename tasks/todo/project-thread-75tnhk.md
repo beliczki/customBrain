@@ -18,20 +18,21 @@
 
 ## Visszavonás
 - A szkript minden bejegyzés írása előtt fájlba menti annak azonosítóját és mostani `type`, `topics`, `projects` értékét a szerveren (`state/`, nem kerül gitbe). Félbeszakadt futás után is pontosan az érintettek vannak benne.
-- `--undo <fájl>` ezeket írja vissza. Amelyik bejegyzés azóta megváltozott, azt kihagyja és kiírja.
+- `--undo <fájl>` ezeket írja vissza, csak a visszaigazolt írásokat. Amelyik bejegyzés azóta megváltozott, azt kihagyja és kiírja.
+- Sorrend: előbb `--undo` az új kiadással, utána a kód visszaállítása, mert az előző kiadásban nincs benne a szkript.
 - Tartalék: az éjszakai Qdrant-mentés.
 - A `BEX` álnév kivehető a Nexus projektlapról.
 - A kód az előző kiadásra állítható vissza.
 
 ## Sorrend
 - [x] Robi jóváhagyja a tervet
-- [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
+- [x] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
 - [x] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
 - [ ] Pull request, friss szem a diffen
 - [ ] Robi külön „mehet a deploy”-a a kiadásra és a régi adatok javítására
 - [ ] A `BEX` álnév a Nexus projektlapra, friss Qdrant-mentés és visszaállítási próba
-- [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply` álló szerverrel és futó cron nélkül, végül egy második próbafuttatás: 0 változtatandó
-- [ ] Ellenőrzés: `session-riport` téma 0 db, a típus darabszáma egyezik a próbáéval, egy új próbariport jól kerül be
+- [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply` álló szerverrel, a Gmail- és a daraboló cron szüneteltetésével, végül egy második próbafuttatás: 0 változtatandó
+- [ ] Ellenőrzés: `session-riport` téma 0 db, a típus darabszáma egyezik a próbáéval, a 18 projektjavítás megvan, egy új próbariport jól kerül be
 - [ ] Vault-export lefut, utána a gráfos szál lehúzza a friss adatot
 
 ## Várható hatás
@@ -46,6 +47,10 @@ Javasolt verzió: 0.78.7 → 0.79.0 (minor). Ok: új típus és látható viselk
 - **Codex: OK with changes.** Átvéve: a darabolt szöveget az összefoglaló jelzője alapján ismerjük fel, nem puszta elválasztó vonalról; `updateThought` is a szabályt követi; második próbafuttatás; az archiváltak külön számolva; a keresésről szóló állítás pontosítva.
 - **Kimaradt:** a `retry-failed-reprocess.js` a régi, nem használt `thoughts` gyűjteménybe ír. A `reprocess-v2-prototype.js` az élő gyűjteménybe írna, de kézzel indított, mentés nélküli prototípus, amelyet a darabolás felváltott; nem szabad futtatni, ezért nem bővítettem.
 
+- **Chief Architect: OK with changes.** Átvéve: a próbafuttatás kiírja a nem `note` típusúakat és a hiányzó azonosítókat; a mentésfájl csak a tulajdonosnak olvasható; a visszavonás sorrendje; a daraboló és a Gmail-cron szünetel; a prototípus fejlécében tiltás. Jogos észrevétele: a kód egy része a terv-review válasza előtt elkészült.
+
 ## A diff átnézése
 - **Codex, 1. kör: Stop.** Javítva: a visszavonás csak a ténylegesen megírt bejegyzéseket érinti; csak a változó mezőket írjuk; a projektjavítás csak a várt régi értéknél él; a Qdrant-kliens a beállítások után töltődik be; a felismerés a tárolt összefoglalók nélküli eredeti első sorát nézi; hiányzó mezőnél a futás írás előtt leáll.
+- **Codex, 2. kör: Stop.** Javítva: a visszavonás csak visszaigazolt írást vesz vissza; az összefoglaló elé emelt címsor is számít; frissítésnél a régi jelzők nem vonatkoznak a nyers szövegre; a váratlan projektértékeket a próbafuttatás kiírja.
+- **Marad:** egy riport (`nexus-bex-repo-státusz`) címsorral kezdődik, ezért `note` marad; session-riport téma nincs rajta. Így az exportban 720 bejegyzés változik, nem 721.
 - **Marad:** az újraolvasás és az írás két hívás, ezért a szkript álló szerverrel, cronok között fut.

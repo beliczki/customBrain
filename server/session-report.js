@@ -17,10 +17,11 @@ const afterSeparator = (text) => {
 };
 
 // The text without the summaries stored in front of it: wrapWithSummary adds the
-// outer one (has_auto_summary), enrichWithChunks the inner one (has_v2_summary).
+// outer one (has_auto_summary) and moves a "# Title" line above it,
+// enrichWithChunks the inner one (has_v2_summary).
 function originalOf(text, stored) {
   let original = text || '';
-  if (stored.has_auto_summary) original = afterSeparator(original);
+  if (stored.has_auto_summary) original = (original.match(/^# [^\n]+\n/)?.[0] || '') + afterSeparator(original);
   if (stored.has_v2_summary) original = afterSeparator(original);
   return original;
 }
