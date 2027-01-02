@@ -97,7 +97,7 @@ export function createMcpServer({ scopes = null, caller = null } = {}) {
       person: z.string().optional(),
       project: z.string().optional(),
       topic: z.string().optional(),
-      type: z.string().optional().describe('Exact type: meeting | note | idea | decision | …'),
+      type: z.string().optional().describe('Exact type: meeting | note | idea | decision | session-report | …'),
       source: z.string().optional().describe('manual | gmail | youtube | fireflies'),
       since: z.string().optional().describe('ISO date lower bound on effective_date (inclusive)'),
       until: z.string().optional().describe('ISO date upper bound on effective_date (inclusive)'),
