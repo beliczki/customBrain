@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolveAliases, resolveFirstNames } from './names.js';
+import { canonicalTopics, resolveAliases, resolveFirstNames } from './names.js';
 import { getProjectPeople } from './project-people.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -318,7 +318,7 @@ Respond with JSON ONLY, matching this schema exactly:
       parsed.proposed.projects = resolveAliases(parsed.proposed.projects, vaultContext?.projectAliases, vaultContext?.projects);
     }
     if (parsed.proposed.topics) {
-      parsed.proposed.topics = resolveAliases(parsed.proposed.topics, vaultContext?.topicAliases);
+      parsed.proposed.topics = canonicalTopics(parsed.proposed.topics, vaultContext.topicNames);
     }
   }
   return parsed;
@@ -363,7 +363,7 @@ export async function extractMetadata(text, vaultContext) {
   // The model was told to resolve first names; this makes sure it only did
   // so where the project context decides it, and catches what it left.
   metadata.people = resolveFirstNames(metadata.people, metadata.projects, { people: vaultContext.people, projectPeople });
-  metadata.topics = resolveAliases(metadata.topics, vaultContext?.topicAliases);
+  metadata.topics = canonicalTopics(metadata.topics || [], vaultContext.topicNames);
   // The prompt travels beside the metadata, not inside it: it is ~75k chars
   // (vault context) and only the capture UI's "Haiku prompt" panel shows it.
   return { metadata, prompt };

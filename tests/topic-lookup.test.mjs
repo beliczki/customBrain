@@ -4,11 +4,13 @@
 // missing from the answer and 37 others came back instead.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { topicMatcher } from '../server/names.js';
+import { topicMatcher, topicNames } from '../server/names.js';
 
-const canonicals = ['AI agents', 'Campaign operations'];
-const aliases = { MCP: 'AI agents', kampányindítás: 'Campaign operations' };
-const matches = (query, topics) => topicMatcher(query, aliases, canonicals)(topics);
+const names = topicNames([['HINT-map'], ['HINT-map'], ['hintmap']], {
+  topicCanonicals: ['AI agents', 'Campaign operations'],
+  topicAliases: { MCP: 'AI agents', kampányindítás: 'Campaign operations' },
+});
+const matches = (query, topics) => topicMatcher(query, names)(topics);
 
 test('an alias still finds the topics that contain the word that was asked', () => {
   assert.equal(matches('mcp', ['MCP']), true);
@@ -24,6 +26,11 @@ test('a word that is no alias stays a case- and accent-insensitive substring', (
   assert.equal(matches('mcp szerver', ['MCP szerver konfigurálás']), true);
   assert.equal(matches('mcp szerver', ['AI agents']), false);
   assert.equal(matches('INTEGRACIO', ['MCP integráció']), true);
+});
+
+test('another spelling finds the kept one', () => {
+  assert.equal(matches('hintmap', ['HINT-map']), true);
+  assert.equal(matches('hint map', ['dinamikus HINT-map']), true);
 });
 
 test('an entry with neither name, or with no topics, does not match', () => {

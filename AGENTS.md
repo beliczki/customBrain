@@ -84,6 +84,10 @@ Root `package.json` and `server/package.json` have separate dependency trees (no
 - `Files/` frontmatter convention: `drive_link`, `project`, `direction: received|delivered`, `from`, `date`. `Repos/`: `repo`, `deploy`, plus `aliases:` as everywhere.
 - Habit: when substantial work in a repo wraps up, update that repo's dossier.
 
+### Topic names
+- `canonicalTopics()` in `server/names.js` is the ONE rule for how a topic is stored; every path that writes topics calls it.
+- A `Topics/` alias is another name of the same thing, never a narrower topic (`MCP` under `AI agents` hid 100 entries).
+
 ### People aliases
 - People `.md` files on Drive can contain `alias: <name>` lines (e.g., `Me.md` has `alias: Beliczki Róbert` and `alias: Robi`)
 - `drive-context.js` reads these at capture time, builds an alias→canonical map

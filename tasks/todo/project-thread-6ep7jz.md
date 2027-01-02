@@ -22,7 +22,7 @@ Mentéskor semmi nem nézi meg, hogy a téma más írásmóddal létezik-e már.
 ## 4. Mi változik
 1. `server/names.js`: egy `topicKey` és egy `canonicalTopics(topics, vault)` függvény.
 2. A meglévő írásmódok a `getVaultContext()` ötperces gyorsítótárába kerülnek, egyetlen olvasással, csak a `topics` mezőt kérve.
-3. Három hívás: mentés és metaadat-javaslat (`server/metadata.js`), darabolás (`server/reprocess-v2.js`).
+3. Négy hívás: mentés és metaadat-javaslat (`server/metadata.js`), darabolás (`server/reprocess-v2.js`), kézi metaadat-javítás (`updateThought`). Aki más írásmódot akar, a `Topics/` mappába írja. A kereső bármelyik írásmódról megtalálja a megmaradót.
 4. `scripts/merge-topic-spellings.js`: a régi bejegyzések javítása ugyanezzel a függvénnyel. Alapból csak kiír, írni `--apply` kapcsolóval ír. Modellhívás nincs, csak a `topics` mező változik.
 
 Kihagyott olcsóbb út: csak a szkript, éjszakánként futtatva. Kevesebb kód, de az ok megmarad, és felügyelet nélkül írna az éles adatba.
@@ -38,9 +38,14 @@ A session-riport szál (`claude/project-thread-75tnhk`) után, mert ugyanahhoz a
 - [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
 - [ ] A session-riport kiadása és adatjavítása kész
 - [x] Az álnevek kivétele, még az új kód előtt: a darabolás különben a túl tág álneveket is elkezdené alkalmazni
-- [ ] Tesztek, kód, friss szem a diffen
+- [x] Tesztek és kód; próba a vault-export másolatán: 411 bejegyzés változik, a visszavonás az eredetit adja vissza
+- [ ] Friss szem a diffen
 - [ ] Robi külön „mehet”-je a deployra és az adatjavításra
-- [ ] Friss mentés, próbafuttatás a szerveren, `--apply`, második próbafuttatás: 0 változtatandó
+- [ ] Friss mentés és visszaállítási próba, próbafuttatás a szerveren, a lista átnézése az archiváltakkal együtt; aztán álljon a szerver és minden cron, `--apply`, második próbafuttatás: 0 változtatandó
 - [ ] Ellenőrzés: egy próbabejegyzés „hintmap” témával `HINT-map` néven kerül be
 
 Javasolt verzió: a keresés javítása patch, az összevonás minor.
+
+## Az átnézés
+- **Codex, első kör: Stop.** Átvéve: a számok közti összetett elválasztó („v1 - 2”); ütköző álnevek jelzése; hiányos `Topics/` olvasásnál a szkript megáll; a visszavonás félbeszakadt futás után is működik; a kereső a régi írásmódról is megtalálja a megmaradót; a kézi javítás is a szabályt követi.
+- **Kimaradt:** a `consolidate-people.js` egyszeri, régi szkript. Az ötperces gyorsítótáron belül egy teljesen új téma két írásmóddal is bekerülhet; a szkript újrafuttatása ezt is javítja.

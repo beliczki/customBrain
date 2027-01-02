@@ -19,7 +19,7 @@ export async function quickLookup({ person, project, topic, type, source, since,
   const canon = (name, aliases, canonicals) => name && resolveAliases([name], aliases, canonicals)[0];
   person = canon(person, vault.aliases, vault.people);
   project = canon(project, vault.projectAliases, vault.projects);
-  const topicHit = topic && topicMatcher(topic, vault.topicAliases, vault.topicCanonicals);
+  const topicHit = topic && topicMatcher(topic, vault.topicNames);
   const norm = (s) => stripAccents(String(s || '')).toLowerCase();
   const arrayHas = (arr, needle) => (arr || []).some((v) => norm(v).includes(norm(needle)));
 
