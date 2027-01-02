@@ -2,6 +2,14 @@
 
 Semantic versioning (`major.minor.patch`). One version for all of customBrain: the root `package.json`, plus `extension/manifest.json` because Chrome requires its own. Since 0.39.1 `server/package.json` and `client/package.json` carry no `version` field.
 
+## 0.79.1 — 2027-01-02
+
+**`quick_lookup`: a topic alias no longer hides the topics that carry the word itself.**
+
+- **Why:** `MCP` and `Claude Code` were aliases of the topic `AI agents`, and the lookup replaced the question with the canonical name. "mcp", "claude code" and "AI agents" all returned the same 37 entries, while 100 entries with MCP in a topic were missing.
+- **Fix:** the topic filter matches the word that was asked and its canonical name (`topicMatcher` in `server/names.js`).
+- **`Topics/` on Drive:** six aliases removed, because they are narrower topics and not other names of the same thing: MCP, Claude Code, second brain, médiamix, kampányindítás, AI offsite.
+
 ## 0.79.0 — 2027-01-02
 
 **A session report is a kind of document, not a topic.**
