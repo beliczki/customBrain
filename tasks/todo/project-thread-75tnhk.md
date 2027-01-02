@@ -1,6 +1,6 @@
 # A session-riport dokumentumtípus, nem téma
 
-Állapot: terv, Robi jóváhagyására vár (2027-01-02). Kód és éles adat nem változott.
+Állapot: Robi jóváhagyta 2027-01-02-án („igen igen”), a BEX → Nexus besorolással együtt. A deploy és a régi adatok átírása külön engedélyt kér.
 
 ## Mit mértem (csak olvasás, 2027-01-02)
 - **Honnan jön a téma:** a riportot küldő kérés előírja, hogy a szöveg első sora „Session-riport: <repo> — <dátum>” legyen. A metaadat-kinyerés (Haiku, `server/metadata.js`) ebből az első sorból csinál témát, hol igen, hol nem. Az első sor tehát jó ismertetőjel, a hiba az, hogy témává válik.
@@ -23,7 +23,7 @@
 - A kód az előző kiadásra állítható vissza.
 
 ## Sorrend
-- [ ] Robi jóváhagyja a tervet
+- [x] Robi jóváhagyja a tervet
 - [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
 - [ ] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
 - [ ] Pull request, friss szem a diffen
