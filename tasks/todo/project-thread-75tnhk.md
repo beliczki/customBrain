@@ -12,7 +12,7 @@
 
 ## Mi változik
 1. **Új típus: `type: "session-report"`.** Ugyanaz a minta, mint a „Synthesis:” kezdetű szövegnél, amely `synthesis` típust kap. Új mező nem kell. A `quick_lookup type=session-report` kilistázza a riportokat.
-2. **Kód:** egy kis függvény (`server/session-report.js`). Ha az első sor „Session-riport” vagy „Session report”, a típus `session-report`, és a session-riport jellegű téma kimarad. Nem a modell dönt, hanem a kód. Három helyen kell hívni (`server/routes/capture.js`): mentés, frissítés és a háttérben futó darabolás, mert az utóbbi felülírja a típust és a témákat.
+2. **Kód:** egy kis függvény (`server/session-report.js`). Ha az első sor „Session-riport” vagy „Session report”, a típus `session-report`, és a session-riport jellegű téma kimarad. Nem a modell dönt, hanem a kód. Négy helyen kell hívni: mentés, frissítés, a háttérben futó darabolás (`server/routes/capture.js`), mert az utóbbi felülírja a típust és a témákat, és a kézi metaadat-javítás (`updateThought`), hogy a téma ott se jöhessen vissza.
 3. **Régi bejegyzések:** egy szkript (`scripts/migrate-session-reports.js`) ugyanezzel a függvénnyel javítja a típust és a témákat. Alapból csak kiírja, mit tenne, írni csak `--apply` kapcsolóval ír. Modellhívás nincs, a szöveg, a cím és a dátumok nem változnak.
 4. **Projekt:** a `BEX` bekerül a Nexus projektlap álnevei közé, így az új riportok is odatalálnak. A szkript a 15 projekt nélküli és az 1 téves `bex`-riportot a Nexusra, a 2 `confAi2`-riportot a ConfAI-ra teszi, név szerinti lista alapján. A 10 általános riport projekt nélkül marad: egyik projektről sem szól, a témái megvannak.
 
@@ -20,15 +20,17 @@
 - Írás előtt a szkript minden érintett bejegyzés azonosítóját és mai `type`, `topics`, `projects` értékét fájlba menti a szerveren (`state/`, nem kerül gitbe).
 - `--undo <fájl>` ezeket írja vissza. Amelyik bejegyzés azóta megváltozott, azt kihagyja és kiírja.
 - Tartalék: az éjszakai Qdrant-mentés.
+- A `BEX` álnév kivehető a Nexus projektlapról.
 - A kód az előző kiadásra állítható vissza.
 
 ## Sorrend
 - [x] Robi jóváhagyja a tervet
 - [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
-- [ ] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
+- [x] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
 - [ ] Pull request, friss szem a diffen
 - [ ] Robi külön „mehet a deploy”-a a kiadásra és a régi adatok javítására
-- [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply`
+- [ ] A `BEX` álnév a Nexus projektlapra, friss Qdrant-mentés és visszaállítási próba
+- [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply`, végül egy második próbafuttatás: 0 változtatandó
 - [ ] Ellenőrzés: `session-riport` téma 0 db, a típus darabszáma egyezik a próbáéval, egy új próbariport jól kerül be
 - [ ] Vault-export lefut, utána a gráfos szál lehúzza a friss adatot
 
@@ -36,6 +38,10 @@
 - A `session-riport` eltűnik a legfelső témák közül, a gráfban nem köt össze közel 300 bejegyzést.
 - A spider „ugyanaz a típus, ugyanazon a héten” szempontja a riportokat a riportokhoz köti, nem az összes jegyzethez.
 - A következő vault-export egyszer kb. 720 fájlt ír újra a Drive-on.
-- A keresés sorrendje nem változik, mert a szöveg és a vektorok maradnak.
+- A szöveg és a vektorok maradnak. A `BEX` álnév miatt a BEX-et említő kérdéseknél a Nexus projektlapja előrébb kerülhet.
 
 Javasolt verzió: 0.78.7 → 0.79.0 (minor). Ok: új típus és látható viselkedés.
+
+## A terv átnézése
+- **Codex: OK with changes.** Átvéve: a darabolt szöveget az összefoglaló jelzője alapján ismerjük fel, nem puszta elválasztó vonalról; `updateThought` is a szabályt követi; második próbafuttatás; az archiváltak külön számolva; a keresésről szóló állítás pontosítva.
+- **Nem kellett:** a `retry-failed-reprocess.js` és a `reprocess-v2-prototype.js` a régi, már nem használt `thoughts` gyűjteménybe ír, az élő adatot nem éri el.
