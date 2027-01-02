@@ -1,0 +1,41 @@
+# A session-riport dokumentumtípus, nem téma
+
+Állapot: terv, Robi jóváhagyására vár (2027-01-02). Kód és éles adat nem változott.
+
+## Mit mértem (csak olvasás, 2027-01-02)
+- **Honnan jön a téma:** a riportot küldő kérés előírja, hogy a szöveg első sora „Session-riport: <repo> — <dátum>” legyen. A metaadat-kinyerés (Haiku, `server/metadata.js`) ebből az első sorból csinál témát, hol igen, hol nem. Az első sor tehát jó ismertetőjel, a hiba az, hogy témává válik.
+- **Hány bejegyzés:** az exportált vault 1714 bejegyzéséből 721 kezdődik így. Ebből 296-on van rajta a `session-riport` téma, 2 másikon egy változata („Head of Dev session-riport”, „Session-riport és státusz nyomon követés”). Olyan bejegyzés nincs, amelyen rajta van a téma, de nem riport.
+- **Típusuk ma:** 716 `note`, 3 `meeting`, 2 `task`.
+- **Téma nélkül egyik sem marad:** a törlés után mindegyiknek van legalább 2 valódi témája.
+- **Projekt:** 694-nek van, 27-nek nincs. A 27-ből 15 `bex`, 2 `confAi2`, 10 pedig általános munka (Head of Security, Head of Dev, Claude Dispatch, Remote Control, Pocock-skillek).
+- A `bex` azért marad ki, mert a projektlistában nincs ilyen név. A legtöbb `bex`-riport ma is a Nexus projekten van. Egy tévesen a customBrainre került.
+
+## Mi változik
+1. **Új típus: `type: "session-report"`.** Ugyanaz a minta, mint a „Synthesis:” kezdetű szövegnél, amely `synthesis` típust kap. Új mező nem kell. A `quick_lookup type=session-report` kilistázza a riportokat.
+2. **Kód:** egy kis függvény (`server/session-report.js`). Ha az első sor „Session-riport” vagy „Session report”, a típus `session-report`, és a session-riport jellegű téma kimarad. Nem a modell dönt, hanem a kód. Három helyen kell hívni (`server/routes/capture.js`): mentés, frissítés és a háttérben futó darabolás, mert az utóbbi felülírja a típust és a témákat.
+3. **Régi bejegyzések:** egy szkript (`scripts/migrate-session-reports.js`) ugyanezzel a függvénnyel javítja a típust és a témákat. Alapból csak kiírja, mit tenne, írni csak `--apply` kapcsolóval ír. Modellhívás nincs, a szöveg, a cím és a dátumok nem változnak.
+4. **Projekt:** a `BEX` bekerül a Nexus projektlap álnevei közé, így az új riportok is odatalálnak. A szkript a 15 projekt nélküli és az 1 téves `bex`-riportot a Nexusra, a 2 `confAi2`-riportot a ConfAI-ra teszi, név szerinti lista alapján. A 10 általános riport projekt nélkül marad: egyik projektről sem szól, a témái megvannak.
+
+## Visszavonás
+- Írás előtt a szkript minden érintett bejegyzés azonosítóját és mai `type`, `topics`, `projects` értékét fájlba menti a szerveren (`state/`, nem kerül gitbe).
+- `--undo <fájl>` ezeket írja vissza. Amelyik bejegyzés azóta megváltozott, azt kihagyja és kiírja.
+- Tartalék: az éjszakai Qdrant-mentés.
+- A kód az előző kiadásra állítható vissza.
+
+## Sorrend
+- [ ] Robi jóváhagyja a tervet
+- [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
+- [ ] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
+- [ ] Pull request, friss szem a diffen
+- [ ] Robi külön „mehet a deploy”-a a kiadásra és a régi adatok javítására
+- [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply`
+- [ ] Ellenőrzés: `session-riport` téma 0 db, a típus darabszáma egyezik a próbáéval, egy új próbariport jól kerül be
+- [ ] Vault-export lefut, utána a gráfos szál lehúzza a friss adatot
+
+## Várható hatás
+- A `session-riport` eltűnik a legfelső témák közül, a gráfban nem köt össze közel 300 bejegyzést.
+- A spider „ugyanaz a típus, ugyanazon a héten” szempontja a riportokat a riportokhoz köti, nem az összes jegyzethez.
+- A következő vault-export egyszer kb. 720 fájlt ír újra a Drive-on.
+- A keresés sorrendje nem változik, mert a szöveg és a vektorok maradnak.
+
+Javasolt verzió: 0.78.7 → 0.79.0 (minor). Ok: új típus és látható viselkedés.
