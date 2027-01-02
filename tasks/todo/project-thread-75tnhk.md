@@ -44,4 +44,4 @@ Javasolt verzió: 0.78.7 → 0.79.0 (minor). Ok: új típus és látható viselk
 
 ## A terv átnézése
 - **Codex: OK with changes.** Átvéve: a darabolt szöveget az összefoglaló jelzője alapján ismerjük fel, nem puszta elválasztó vonalról; `updateThought` is a szabályt követi; második próbafuttatás; az archiváltak külön számolva; a keresésről szóló állítás pontosítva.
-- **Nem kellett:** a `retry-failed-reprocess.js` és a `reprocess-v2-prototype.js` a régi, már nem használt `thoughts` gyűjteménybe ír, az élő adatot nem éri el.
+- **Kimaradt:** a `retry-failed-reprocess.js` a régi, nem használt `thoughts` gyűjteménybe ír. A `reprocess-v2-prototype.js` az élő gyűjteménybe írna, de kézzel indított, mentés nélküli prototípus, amelyet a darabolás felváltott; nem szabad futtatni, ezért nem bővítettem.
