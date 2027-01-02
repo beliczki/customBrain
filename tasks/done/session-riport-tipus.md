@@ -1,6 +1,6 @@
 # A session-riport dokumentumtípus, nem téma
 
-Állapot: Robi jóváhagyta 2027-01-02-án („igen igen”), a BEX → Nexus besorolással együtt. A deploy és a régi adatok átírása külön engedélyt kér.
+Állapot: kész. Élesben 2027-01-02 21:02 UTC óta, a 0.79.1-gyel együtt (Robi: „mehet minden”).
 
 ## Mit mértem (csak olvasás, 2027-01-02)
 - **Honnan jön a téma:** a riportot küldő kérés előírja, hogy a szöveg első sora „Session-riport: <repo> — <dátum>” legyen. A metaadat-kinyerés (Haiku, `server/metadata.js`) ebből az első sorból csinál témát, hol igen, hol nem. Az első sor tehát jó ismertetőjel, a hiba az, hogy témává válik.
@@ -29,11 +29,11 @@
 - [x] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
 - [x] Előbb a tesztek, aztán a függvény, a hívások és a szkript; `npm test`; CHANGELOG, AGENTS.md
 - [x] Pull request, friss szem a diffen
-- [ ] Robi külön „mehet a deploy”-a a kiadásra és a régi adatok javítására
-- [ ] A `BEX` álnév a Nexus projektlapra, friss Qdrant-mentés és visszaállítási próba
-- [ ] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply` álló szerverrel, a Gmail- és a daraboló cron szüneteltetésével, végül egy második próbafuttatás: 0 változtatandó
-- [ ] Ellenőrzés: `session-riport` téma 0 db, a típus darabszáma egyezik a próbáéval, a 18 projektjavítás megvan, egy új próbariport jól kerül be
-- [ ] Vault-export lefut, utána a gráfos szál lehúzza a friss adatot
+- [x] Robi külön „mehet a deploy”-a a kiadásra és a régi adatok javítására
+- [x] A `BEX` álnév a Nexus projektlapra, friss Qdrant-mentés és visszaállítási próba
+- [x] Deploy, próbafuttatás a szerveren (itt derül ki a végleges darabszám, az archiváltakkal együtt), aztán `--apply` álló szerverrel, a Gmail- és a daraboló cron szüneteltetésével, végül egy második próbafuttatás: 0 változtatandó
+- [x] Ellenőrzés: `session-riport` téma 0 db, a típus darabszáma egyezik a próbáéval, a 18 projektjavítás megvan, egy új próbariport jól kerül be
+- [x] Vault-export lefut, utána a gráfos szál lehúzza a friss adatot
 
 ## Várható hatás
 - A `session-riport` eltűnik a legfelső témák közül, a gráfban nem köt össze közel 300 bejegyzést.
@@ -55,3 +55,8 @@ Javasolt verzió: 0.78.7 → 0.79.0 (minor). Ok: új típus és látható viselk
 - **Codex, 3. kör: OK with changes.** Egy észrevétel maradt, szándékosan nem javítva: kézi összefoglaláskor a rendszer eddig is elhagyja a `has_v2_summary` jelzőt, ezért egy közönséges jegyzet a második összefoglalásnál tévesen riport lehet, ha a belső, gépi összefoglalója „Session-riport” szóval kezdődik. Ritka, kézzel javítható, a jelző megtartása viszont a darabolást és más szkripteket is érintene.
 - **Marad:** egy riport (`nexus-bex-repo-státusz`) címsorral kezdődik, ezért `note` marad; session-riport téma nincs rajta. Így az exportban 720 bejegyzés változik, nem 721.
 - **Marad:** az újraolvasás és az írás két hívás, ezért a szkript álló szerverrel, cronok között fut.
+
+## Eredmény (2027-01-02)
+- 722 bejegyzés változott (720 aktív, 2 archivált): típus 722, téma 298, projekt 18. A második próbafuttatás 0 változtatandót talált, `session-riport` témájú bejegyzés nem maradt.
+- Előtte friss Qdrant-mentés, visszaállítva egy próbagyűjteménybe: 12716 pont mindkettőben. Visszavonás: `state/session-reports-2027-01-02T21-02-30-285Z.jsonl` a szerveren.
+- Az új próbariport `session-report` típussal és a customBrain projekttel került be. Új BEX-riport még nem érkezett, az álnév hatása azon fog látszani.
