@@ -15,7 +15,7 @@ Mentéskor semmi nem nézi meg, hogy a téma más írásmóddal létezik-e már.
 ## 3. Az összevonás szabálya
 - Két téma azonos, ha csak kis- és nagybetűben, ékezetben, szóközben, kötőjelben vagy más elválasztóban tér el. Két számjegy közti elválasztó számít.
 - A `Topics/` mappában szereplő név nyer, utána a leggyakoribb írásmód, egyenlőségnél az ábécérend.
-- Hatás a friss exporton (1715 bejegyzés, a session-riportok átírása után): 274 névbe olvad bele 319 másik írásmód vagy álnév, 8025 témából 7705 marad, 411 bejegyzés változik.
+- Hatás a friss exporton (1715 bejegyzés, a session-riportok átírása után): 275 névbe olvad bele 320 másik írásmód vagy álnév, 8025 témából 7705 marad, 411 bejegyzés változik. Csak az írásmódokkal, álnevek nélkül: 271 név, 298 írásmód, 377 bejegyzés. Robi dönt, melyik legyen.
 - **Nem automatikus:** a többes szám (a szabály a Canva és a Canvas témát is összevonná) és a magyar-angol párok (MCP integration, MCP integráció). Ezek kézzel, a `Topics/` álnevei közé kerülnek, külön körben.
 - 8023 témából 6969 egyetlen bejegyzésen szerepel. Ezen az összevonás alig változtat; az külön kérdés.
 
