@@ -24,6 +24,16 @@ export function resolveAliases(names, aliases, canonicals = []) {
   return [...new Set(names.map((n) => byKey.get(nameKey(n)) ?? n))];
 }
 
+// Topic filter for quick_lookup: a case- and accent-insensitive substring match
+// on the word that was asked, plus, when that word is an alias, on its canonical
+// name. Both are needed: the topic vocabulary is open, so entries carry the
+// alias itself ("MCP") as well as the canonical name ("AI agents").
+export function topicMatcher(query, aliases, canonicals) {
+  const norm = (s) => stripAccents(String(s)).toLowerCase();
+  const needles = [query, ...resolveAliases([query], aliases, canonicals)].map(norm);
+  return (topics) => (topics || []).some((t) => needles.some((n) => norm(t).includes(n)));
+}
+
 const isBare = (name) => nameKey(name).split(' ').length === 1;
 
 /**
