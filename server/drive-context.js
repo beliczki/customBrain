@@ -1,5 +1,7 @@
 import { google } from 'googleapis';
 import crypto from 'node:crypto';
+import { payloadFieldRows } from './qdrant.js';
+import { topicNames } from './names.js';
 
 let cachedContext = null;
 let cacheTime = 0;
@@ -157,6 +159,8 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
     const names = [];
     const aliases = {};
     const emails = {};
+    const claims = []; // every [alias, file] pair; `aliases` keeps only the last file that claims one
+    const unread = []; // listed, but the file could not be read: its aliases are missing
     const documents = withDocuments ? {} : null;
 
     // Fetch all file contents in parallel batches. Sequential 144 Drive
@@ -187,7 +191,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
     for (const { file, text, error } of fetched) {
       const canonical = file.name.replace('.md', '');
       names.push(canonical);
-      if (error) continue;
+      if (error) { unread.push(canonical); continue; }
       try {
         if (withDocuments) documents[canonical] = text;
 
@@ -200,7 +204,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
           if (Array.isArray(fa)) {
             for (const rawAlias of fa) {
               const alias = stripWikilink(rawAlias);
-              if (alias && alias !== canonical) aliases[alias] = canonical;
+              if (alias && alias !== canonical) { aliases[alias] = canonical; claims.push([alias, canonical]); }
             }
           }
           const collectEmails = (val) => {
@@ -226,7 +230,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
               .map((v) => v.trim().replace(/^\[\[|]]$/g, ''))
               .filter(Boolean);
             for (const alias of values) {
-              if (alias !== canonical) aliases[alias] = canonical;
+              if (alias !== canonical) { aliases[alias] = canonical; claims.push([alias, canonical]); }
             }
             continue;
           }
@@ -264,7 +268,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
         console.warn(`Alias loop broken: "${alias}" ↔ "${canonical}" — kept canonical "${kept}"`);
       }
     }
-    return { names, aliases, emails, ...(documents && { documents }) };
+    return { names, aliases, emails, claims, unread, ...(documents && { documents }) };
   }
 }
 
@@ -391,7 +395,7 @@ export async function getVaultContext() {
     return await reload();
   } catch (err) {
     console.error('Failed to load vault context:', err.message, '\n', err.stack);
-    return { people: [], projects: [], aliases: {}, projectAliases: {}, peopleEmails: {}, projectDocs: {}, topicCanonicals: [], topicAliases: {} };
+    return { people: [], projects: [], aliases: {}, projectAliases: {}, peopleEmails: {}, projectDocs: {}, topicCanonicals: [], topicAliases: {}, topicClaims: [], topicsUnread: [], topicNames: new Map() };
   }
 }
 
@@ -412,7 +416,10 @@ async function loadVaultContext() {
     : { names: [], aliases: {}, documents: {} };
   const topicsResult = topicsFolderId
     ? await listWithAliases(drive, topicsFolderId)
-    : { names: [], aliases: {} };
+    : { names: [], aliases: {}, claims: [], unread: [] };
+
+  // How the stored entries spell their topics, so a new one reuses the spelling.
+  const topicRows = await payloadFieldRows(['topics']);
 
   console.log(
     `Vault context loaded: ${peopleResult.names.length} people (${Object.keys(peopleResult.aliases).length} aliases, ${Object.keys(peopleResult.emails).length} emails), ${projectsResult.names.length} projects (${Object.keys(projectsResult.aliases).length} aliases), ${topicsResult.names.length} canonical topics (${Object.keys(topicsResult.aliases).length} aliases)`,
@@ -426,5 +433,10 @@ async function loadVaultContext() {
     projectDocs: projectsResult.documents || {},
     topicCanonicals: topicsResult.names,
     topicAliases: topicsResult.aliases,
+    topicClaims: topicsResult.claims,
+    topicsUnread: topicsResult.unread,
+    topicNames: topicNames(topicRows.map(([, [topics]]) => topics), {
+      topicCanonicals: topicsResult.names, topicAliases: topicsResult.aliases,
+    }),
   };
 }

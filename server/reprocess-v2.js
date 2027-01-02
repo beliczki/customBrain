@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolveAliases, stripAccents } from './names.js';
+import { canonicalTopics, resolveAliases, stripAccents } from './names.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logAnthropicUsage } from './anthropic-usage.js';
@@ -413,6 +413,8 @@ export async function reprocessThought(text, vaultContext, { model = CHUNK_MODEL
   if (parsed.metadata) {
     parsed.metadata.people = resolveAliases(parsed.metadata.people, vaultContext?.aliases, vaultContext?.people);
     parsed.metadata.projects = resolveAliases(parsed.metadata.projects, vaultContext?.projectAliases, vaultContext?.projects);
+
+    parsed.metadata.topics = canonicalTopics(parsed.metadata.topics, vaultContext.topicNames);
 
     const { kept, rejected } = filterHallucinatedPeople(parsed.metadata.people, text, vaultContext?.aliases);
     parsed.metadata.people = kept;

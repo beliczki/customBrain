@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { scrollRecent, deletePoint, getById, updatePayload, getWithVectors, getChunksWithVectors } from '../qdrant.js';
 import { markSessionReport } from '../session-report.js';
+import { getVaultContext } from '../drive-context.js';
+import { canonicalTopics } from '../names.js';
 
 const router = Router();
 
@@ -157,7 +159,11 @@ export async function updateThought(id, delta) {
   }
   const existing = await getById(id);
   if (!existing) throw new Error(`Thought ${id} not found`);
-  const patch = delta.topics ? { ...delta, topics: markSessionReport({ topics: delta.topics }, existing.text, existing).topics } : delta;
+  const patch = { ...delta };
+  if (delta.topics) {
+    const { topicNames } = await getVaultContext();
+    patch.topics = markSessionReport({ topics: canonicalTopics(delta.topics, topicNames) }, existing.text, existing).topics;
+  }
   await updatePayload(id, patch);
   return { ...existing, ...patch };
 }

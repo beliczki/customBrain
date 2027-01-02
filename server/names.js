@@ -24,14 +24,62 @@ export function resolveAliases(names, aliases, canonicals = []) {
   return [...new Set(names.map((n) => byKey.get(nameKey(n)) ?? n))];
 }
 
+// Topics have one key per name whatever the case, accents or separators:
+// "HINT-map", "hintmap" and "Hint map" are one topic. A separator between two
+// digits counts ("v1.11" is not "v11.1"). Plurals and translations stay apart.
+export function topicKey(topic) {
+  const s = stripAccents(String(topic)).toLowerCase().trim();
+  const key = s.replace(/[\s\-–—_./]+/g, (sep, at) => (/\d/.test(s[at - 1]) && /\d/.test(s[at + sep.length]) ? sep : ''));
+  return key || s;
+}
+
+// topicKey → the one spelling to store: the Topics/ name, else the most used
+// spelling among the stored entries, a tie in alphabetical order.
+export function topicNames(topicLists, { topicCanonicals, topicAliases }) {
+  const counts = new Map();
+  for (const topics of topicLists) (topics || []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1));
+  const byUse = [...counts].sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1));
+  const names = new Map();
+  for (const [t] of byUse) if (!names.has(topicKey(t))) names.set(topicKey(t), t);
+  for (const [alias, canonical] of Object.entries(topicAliases)) names.set(topicKey(alias), canonical);
+  for (const c of topicCanonicals) names.set(topicKey(c), c);
+  return names;
+}
+
+/** Topics/ names and aliases that share a key but point to different topics. The migration stops on any. */
+export function topicConflicts({ topicCanonicals, topicClaims }) {
+  const owners = new Map();
+  for (const [name, canonical] of [...topicCanonicals.map((c) => [c, c]), ...topicClaims]) {
+    const key = topicKey(name);
+    owners.set(key, (owners.get(key) || new Set()).add(canonical));
+  }
+  return [...owners.values()].filter((o) => o.size > 1).map((o) => [...o]);
+}
+
+/** An entry's topics in their stored spelling, each topic once. `names` is from topicNames(). */
+export function canonicalTopics(topics, names) {
+  const out = new Map();
+  topics.forEach((t) => {
+    const name = names.get(topicKey(t)) ?? t;
+    if (!out.has(topicKey(name))) out.set(topicKey(name), name);
+  });
+  return [...out.values()];
+}
+
 // Topic filter for quick_lookup: a case- and accent-insensitive substring match
-// on the word that was asked, plus, when that word is an alias, on its canonical
-// name. Both are needed: the topic vocabulary is open, so entries carry the
-// alias itself ("MCP") as well as the canonical name ("AI agents").
-export function topicMatcher(query, aliases, canonicals) {
+// on the word that was asked, plus on the name that word is stored under: the
+// canonical name of an alias, or the kept spelling ("hintmap" → "HINT-map").
+// The word itself stays: older entries may still carry the alias. Separators are
+// free from the start of a word on, so "hintmap" finds "dinamikus HINT-map" while
+// "cpi" does not find "MCP integráció".
+export function topicMatcher(query, names) {
   const norm = (s) => stripAccents(String(s)).toLowerCase();
-  const needles = [query, ...resolveAliases([query], aliases, canonicals)].map(norm);
-  return (topics) => (topics || []).some((t) => needles.some((n) => norm(t).includes(n)));
+  const needles = [query, ...canonicalTopics([query], names)].map(norm);
+  const literal = (c) => (/[\p{L}\p{N}]/u.test(c) ? c : `\\u{${c.codePointAt(0).toString(16)}}`);
+  const number = (c) => /[\d\s\-–—_./]/.test(c); // no free separator inside "v1.2"
+  const pattern = [...topicKey(query)].map((c, k, all) => (k && !(number(c) && number(all[k - 1])) ? '[\\s\\-–—_./]*' : '') + literal(c));
+  const loose = new RegExp(`(?<![\\p{L}\\p{N}])${pattern.join('')}`, 'u');
+  return (topics) => (topics || []).some((t) => needles.some((n) => norm(t).includes(n)) || loose.test(norm(t)));
 }
 
 const isBare = (name) => nameKey(name).split(' ').length === 1;

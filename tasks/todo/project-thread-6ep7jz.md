@@ -15,14 +15,14 @@ Mentéskor semmi nem nézi meg, hogy a téma más írásmóddal létezik-e már.
 ## 3. Az összevonás szabálya
 - Két téma azonos, ha csak kis- és nagybetűben, ékezetben, szóközben, kötőjelben vagy más elválasztóban tér el. Két számjegy közti elválasztó számít.
 - A `Topics/` mappában szereplő név nyer, utána a leggyakoribb írásmód, egyenlőségnél az ábécérend.
-- Hatás: 267 csoport, 294 írásmód tűnik el, 8023 témából 7704 marad, 411 bejegyzés változik (ebből 58 a megmaradó álnevek miatt is).
+- Hatás a friss exporton (1715 bejegyzés, a session-riportok átírása után): 275 névbe olvad bele 320 másik írásmód vagy álnév, 8025 témából 7705 marad, 411 bejegyzés változik. Csak az írásmódokkal, álnevek nélkül: 271 név, 298 írásmód, 377 bejegyzés. Robi dönt, melyik legyen.
 - **Nem automatikus:** a többes szám (a szabály a Canva és a Canvas témát is összevonná) és a magyar-angol párok (MCP integration, MCP integráció). Ezek kézzel, a `Topics/` álnevei közé kerülnek, külön körben.
 - 8023 témából 6969 egyetlen bejegyzésen szerepel. Ezen az összevonás alig változtat; az külön kérdés.
 
 ## 4. Mi változik
 1. `server/names.js`: egy `topicKey` és egy `canonicalTopics(topics, vault)` függvény.
 2. A meglévő írásmódok a `getVaultContext()` ötperces gyorsítótárába kerülnek, egyetlen olvasással, csak a `topics` mezőt kérve.
-3. Három hívás: mentés és metaadat-javaslat (`server/metadata.js`), darabolás (`server/reprocess-v2.js`).
+3. Négy hívás: mentés és metaadat-javaslat (`server/metadata.js`), darabolás (`server/reprocess-v2.js`), kézi metaadat-javítás (`updateThought`). Aki más írásmódot akar, a `Topics/` mappába írja. A kereső bármelyik írásmódról megtalálja a megmaradót.
 4. `scripts/merge-topic-spellings.js`: a régi bejegyzések javítása ugyanezzel a függvénnyel. Alapból csak kiír, írni `--apply` kapcsolóval ír. Modellhívás nincs, csak a `topics` mező változik.
 
 Kihagyott olcsóbb út: csak a szkript, éjszakánként futtatva. Kevesebb kód, de az ok megmarad, és felügyelet nélkül írna az éles adatba.
@@ -34,13 +34,20 @@ Kihagyott olcsóbb út: csak a szkript, éjszakánként futtatva. Kevesebb kód,
 A session-riport szál (`claude/project-thread-75tnhk`) után, mert ugyanahhoz a mezőhöz nyúl.
 - [x] A keresés javítása, előbb a teszttel
 - [x] Robi: igen a deployra, a tervre és a hat álnév kivételére
-- [ ] A keresés javításának deployja, a 0.79.0-val együtt, a session-riport szálból
+- [x] A keresés javításának deployja, a 0.79.0-val együtt, a session-riport szálból
 - [ ] Egy review-kör a terven (Chief Architect, Codex), mert éles adatot ír
-- [ ] A session-riport kiadása és adatjavítása kész
+- [x] A session-riport kiadása és adatjavítása kész
 - [x] Az álnevek kivétele, még az új kód előtt: a darabolás különben a túl tág álneveket is elkezdené alkalmazni
-- [ ] Tesztek, kód, friss szem a diffen
+- [x] Tesztek és kód; próba a vault-export másolatán: 411 bejegyzés változik, a visszavonás az eredetit adja vissza
+- [x] Friss szem a diffen
 - [ ] Robi külön „mehet”-je a deployra és az adatjavításra
-- [ ] Friss mentés, próbafuttatás a szerveren, `--apply`, második próbafuttatás: 0 változtatandó
+- [ ] Friss mentés és visszaállítási próba, álljon a szerver és minden cron, aztán próbafuttatás és a lista átnézése az archiváltakkal együtt, `--apply <kód>` (a kód a próbafuttatás listájáé, eltérésnél nem ír), második próbafuttatás: 0 változtatandó
 - [ ] Ellenőrzés: egy próbabejegyzés „hintmap” témával `HINT-map` néven kerül be
 
 Javasolt verzió: a keresés javítása patch, az összevonás minor.
+
+## Az átnézés
+- **Codex, első kör: Stop.** Átvéve: a számok közti összetett elválasztó („v1 - 2”); ütköző álnevek jelzése; hiányos `Topics/` olvasásnál a szkript megáll; a visszavonás félbeszakadt futás után is működik; a kereső a régi írásmódról is megtalálja a megmaradót; a kézi javítás is a szabályt követi.
+- **Codex, második kör: Stop, három hibával.** Mind átvéve: két lap azonos álneve is ütközésnek számít; az írás csak a próbafuttatás listáját fogadja el; a kereső a témán belüli más írásmódot is megtalálja.
+- **Codex, harmadik kör: OK with changes.** Átvéve: a kereső a számokat tartalmazó kérdéseknél is jól működik.
+- **Kimaradt:** a `consolidate-people.js` egyszeri, régi szkript. Az ötperces gyorsítótáron belül egy teljesen új téma két írásmóddal is bekerülhet; a szkript újrafuttatása ezt is javítja.
