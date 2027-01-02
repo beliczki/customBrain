@@ -40,8 +40,8 @@ test('one entry keeps one spelling, in the original order; an unknown topic pass
 });
 
 test('two Topics/ files that claim the same topic are reported', () => {
-  assert.deepEqual(topicConflicts(vocabulary), []);
-  assert.deepEqual(topicConflicts({ topicCanonicals: ['DCO', 'Ads'], topicAliases: { 'AI-videó': 'DCO', 'ai video': 'Ads' } }), [['DCO', 'Ads']]);
+  assert.deepEqual(topicConflicts({ topicCanonicals: ['AI agents'], topicClaims: [['AI agent', 'AI agents'], ['ai-agent', 'AI agents']] }), []);
+  assert.deepEqual(topicConflicts({ topicCanonicals: ['DCO', 'Ads'], topicClaims: [['AI videó', 'DCO'], ['AI videó', 'Ads']] }), [['DCO', 'Ads']]);
 });
 
 test('topics that are not a list are an error, not letters', () => {

@@ -9,7 +9,7 @@ Semantic versioning (`major.minor.patch`). One version for all of customBrain: t
 - **Why:** nothing checked whether a topic already existed in another spelling, so 1714 entries held 8023 distinct topics, among them five spellings of `HINT-map`. The background chunking also rewrote topics without applying the aliases in `Topics/`.
 - **`server/names.js`:** topics that differ only in case, accents or separators are one topic. The name in `Topics/` wins, then the most used spelling. Plurals and Hungarian-English pairs are not merged; those belong in the `aliases:` of a `Topics/` file.
 - Capture, refresh, the background chunking, `suggest_metadata_fix` and `update_thought` apply it. `quick_lookup` finds the kept spelling from any other one. The spellings in use are part of the vault context, so a new one is known within about five minutes.
-- **`scripts/merge-topic-spellings.js`:** the same rule for the stored entries. Dry run by default; `--apply` records the old topics of each entry under `state/` right before it writes it, `--undo <file>` takes those back.
+- **`scripts/merge-topic-spellings.js`:** the same rule for the stored entries. Dry run by default; `--apply <code>` writes only the list the dry run showed and records the old topics of each entry under `state/` right before it writes it, `--undo <file>` takes those back.
 
 ## 0.79.1 — 2027-01-02
 

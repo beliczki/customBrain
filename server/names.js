@@ -47,9 +47,9 @@ export function topicNames(topicLists, { topicCanonicals, topicAliases }) {
 }
 
 /** Topics/ names and aliases that share a key but point to different topics. The migration stops on any. */
-export function topicConflicts({ topicCanonicals, topicAliases }) {
+export function topicConflicts({ topicCanonicals, topicClaims }) {
   const owners = new Map();
-  for (const [name, canonical] of [...topicCanonicals.map((c) => [c, c]), ...Object.entries(topicAliases)]) {
+  for (const [name, canonical] of [...topicCanonicals.map((c) => [c, c]), ...topicClaims]) {
     const key = topicKey(name);
     owners.set(key, (owners.get(key) || new Set()).add(canonical));
   }
@@ -69,11 +69,15 @@ export function canonicalTopics(topics, names) {
 // Topic filter for quick_lookup: a case- and accent-insensitive substring match
 // on the word that was asked, plus on the name that word is stored under: the
 // canonical name of an alias, or the kept spelling ("hintmap" → "HINT-map").
-// The word itself stays: older entries may still carry the alias.
+// The word itself stays: older entries may still carry the alias. Separators are
+// free from the start of a word on, so "hintmap" finds "dinamikus HINT-map" while
+// "cpi" does not find "MCP integráció".
 export function topicMatcher(query, names) {
   const norm = (s) => stripAccents(String(s)).toLowerCase();
   const needles = [query, ...canonicalTopics([query], names)].map(norm);
-  return (topics) => (topics || []).some((t) => needles.some((n) => norm(t).includes(n)));
+  const chars = [...topicKey(query)].map((c) => c.replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&'));
+  const loose = new RegExp(`(?<![\\p{L}\\p{N}])${chars.join('[\\s\\-–—_./]*')}`, 'u');
+  return (topics) => (topics || []).some((t) => needles.some((n) => norm(t).includes(n)) || loose.test(norm(t)));
 }
 
 const isBare = (name) => nameKey(name).split(' ').length === 1;

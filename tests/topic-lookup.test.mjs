@@ -31,6 +31,10 @@ test('a word that is no alias stays a case- and accent-insensitive substring', (
 test('another spelling finds the kept one', () => {
   assert.equal(matches('hintmap', ['HINT-map']), true);
   assert.equal(matches('hint map', ['dinamikus HINT-map']), true);
+  assert.equal(matches('hintmap', ['dinamikus HINT-map']), true);
+  assert.equal(matches('staging-deploy', ['staging deploy']), true);
+  assert.equal(matches('c++ (a/b', ['C++ (A-B) teszt']), true);
+  assert.equal(matches('cpi', ['MCP integráció']), false);
 });
 
 test('an entry with neither name, or with no topics, does not match', () => {

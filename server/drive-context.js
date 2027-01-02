@@ -159,6 +159,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
     const names = [];
     const aliases = {};
     const emails = {};
+    const claims = []; // every [alias, file] pair; `aliases` keeps only the last file that claims one
     const unread = []; // listed, but the file could not be read: its aliases are missing
     const documents = withDocuments ? {} : null;
 
@@ -203,7 +204,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
           if (Array.isArray(fa)) {
             for (const rawAlias of fa) {
               const alias = stripWikilink(rawAlias);
-              if (alias && alias !== canonical) aliases[alias] = canonical;
+              if (alias && alias !== canonical) { aliases[alias] = canonical; claims.push([alias, canonical]); }
             }
           }
           const collectEmails = (val) => {
@@ -229,7 +230,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
               .map((v) => v.trim().replace(/^\[\[|]]$/g, ''))
               .filter(Boolean);
             for (const alias of values) {
-              if (alias !== canonical) aliases[alias] = canonical;
+              if (alias !== canonical) { aliases[alias] = canonical; claims.push([alias, canonical]); }
             }
             continue;
           }
@@ -267,7 +268,7 @@ async function listWithAliases(drive, folderId, { withDocuments = false } = {}) 
         console.warn(`Alias loop broken: "${alias}" ↔ "${canonical}" — kept canonical "${kept}"`);
       }
     }
-    return { names, aliases, emails, unread, ...(documents && { documents }) };
+    return { names, aliases, emails, claims, unread, ...(documents && { documents }) };
   }
 }
 
@@ -394,7 +395,7 @@ export async function getVaultContext() {
     return await reload();
   } catch (err) {
     console.error('Failed to load vault context:', err.message, '\n', err.stack);
-    return { people: [], projects: [], aliases: {}, projectAliases: {}, peopleEmails: {}, projectDocs: {}, topicCanonicals: [], topicAliases: {}, topicsUnread: [], topicNames: new Map() };
+    return { people: [], projects: [], aliases: {}, projectAliases: {}, peopleEmails: {}, projectDocs: {}, topicCanonicals: [], topicAliases: {}, topicClaims: [], topicsUnread: [], topicNames: new Map() };
   }
 }
 
@@ -415,7 +416,7 @@ async function loadVaultContext() {
     : { names: [], aliases: {}, documents: {} };
   const topicsResult = topicsFolderId
     ? await listWithAliases(drive, topicsFolderId)
-    : { names: [], aliases: {}, unread: [] };
+    : { names: [], aliases: {}, claims: [], unread: [] };
 
   // How the stored entries spell their topics, so a new one reuses the spelling.
   const topicRows = await payloadFieldRows(['topics']);
@@ -432,6 +433,7 @@ async function loadVaultContext() {
     projectDocs: projectsResult.documents || {},
     topicCanonicals: topicsResult.names,
     topicAliases: topicsResult.aliases,
+    topicClaims: topicsResult.claims,
     topicsUnread: topicsResult.unread,
     topicNames: topicNames(topicRows.map(([, [topics]]) => topics), {
       topicCanonicals: topicsResult.names, topicAliases: topicsResult.aliases,
